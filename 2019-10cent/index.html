@@ -9,14 +9,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Roboto+Slab:wght@700&amp;display=swap">
 <link rel="stylesheet" href="../games.css">
+<script>
+// Test switches in the address: ?dpr=1 draws at one pixel per CSS pixel, ?fps=N sets the game's frame rate, ?bench prints timings.
+const query = new URLSearchParams(location.search);
+if (query.has('dpr')) Object.defineProperty(window, 'devicePixelRatio', { get: () => Number(query.get('dpr')) || 1 });
+</script>
 <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
 </head>
 <body>
-<main class="gamepage">
+<main class="gamepage" style="padding-top:6px">
 <section>
-<p class="crumb"><a href="../index.html">&#8592; Old programming projects</a> · 2019</p>
-<h1>10Cent</h1>
-<div class="game"><div class="javabox" style="height:800px;overflow:hidden;position:relative"><div id="java" style="position:absolute;left:0;top:0;width:900px;height:900px"></div></div></div>
+<p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Old programming projects</a> · 2019 · <strong>10Cent</strong></p>
+<div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:600px"><div id="java" style="position:absolute;left:0;top:0;width:2000px;height:2000px"></div></div>
 <p id="status" class="fine">Loading the Java runtime and the game (42 MB). This can take a minute.</p>
 <p class="actions"><a href="10Cent.jar" download>&#8595; Original jar (42 MB)</a><a href="https://github.com/DanielVitas/10Cent">Code on GitHub</a></p>
 <p class="fine">This is the original 2019 jar, unchanged, run in the browser by CheerpJ (a Java runtime for browsers); the music is played by the page. On the first visit it copies the game's images and music (43 MB) into the browser's storage, which takes a while.</p>
@@ -25,6 +29,19 @@
 <footer>Last updated: 29 December 2026</footer>
 <script type="module">
 const status = document.getElementById('status');
+const box = document.getElementById('box');
+const display = document.getElementById('java');
+
+// The game is a square; make it as large as fits in the browser window without scrolling.
+let size = 600;
+const layout = () => {
+  const top = box.getBoundingClientRect().top + scrollY;
+  size = Math.max(240, Math.floor(Math.min(box.parentElement.clientWidth, innerHeight - top - 6)) - 2);
+  box.style.width = box.style.height = size + 'px';
+};
+layout();
+addEventListener('resize', layout);
+
 // Music: the game asks JavaFX for it; JavaFX does not exist here, so the page plays the same mp3 files.
 const tracks = {};
 const track = src => {
@@ -44,24 +61,29 @@ const natives = {
   },
   Java_javafx_scene_media_MediaPlayer_nVolume: async (lib, src, vol) => {
     track(src).volume = Math.max(0, Math.min(1, vol));
-  }
+  },
+  // The launcher asks for this a few times a second and resizes the game's window to it.
+  Java_Launcher_nSize: async () => size
 };
 try {
   await cheerpjInit({ version: 8, natives });
-  cheerpjCreateDisplay(-1, -1, document.getElementById('java'));
+  cheerpjCreateDisplay(-1, -1, display);
   status.textContent = 'Starting the game…';
-  // The game opens its window a little away from the corner; slide the display so the window fills the box.
-  const display = document.getElementById('java');
-  const fit = setInterval(() => {
+  // The game opens its window a little away from the corner; slide the display so the window sits exactly in the box.
+  let shown = false;
+  setInterval(() => {
     const w = display.querySelector('.cjWindow');
-    if (!w || w.offsetWidth < 400) return;
-    const d = display.getBoundingClientRect(), r = w.getBoundingClientRect();
-    display.style.left = (d.left - r.left) + 'px';
-    display.style.top = (d.top - r.top) + 'px';
-    clearInterval(fit);
-    status.textContent = 'The music starts after the first click in the game.';
+    if (!w || w.offsetWidth < 200) return;
+    const b = box.getBoundingClientRect(), r = w.getBoundingClientRect();
+    const dx = b.left + box.clientLeft - r.left, dy = b.top + box.clientTop - r.top;
+    if (Math.abs(dx) > 0.5) display.style.left = (parseFloat(display.style.left) + dx) + 'px';
+    if (Math.abs(dy) > 0.5) display.style.top = (parseFloat(display.style.top) + dy) + 'px';
+    if (!shown) { shown = true; status.textContent = 'The music starts after the first click in the game.'; }
   }, 300);
-  const code = await cheerpjRunMain('Launcher', '/app/games/2019-10cent/launcher.jar:/app/games/2019-10cent/fxstub.jar:/app/games/2019-10cent/10Cent.jar');
+  const args = [];
+  if (query.has('fps')) args.push('fps=' + parseInt(query.get('fps')));
+  if (query.has('bench')) args.push('bench');
+  const code = await cheerpjRunMain('Launcher', '/app/games/2019-10cent/launcher.jar:/app/games/2019-10cent/fxstub.jar:/app/games/2019-10cent/10Cent.jar', ...args);
   status.textContent = 'The game has exited (code ' + code + '). Reload the page to start again.';
 } catch (e) {
   status.textContent = 'The game could not be started in this browser: ' + e;
