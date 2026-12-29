@@ -74,51 +74,58 @@ public class Launcher {
     try {
       Thread.sleep(15000);
       final JFrame f = frame();
-      System.out.println("BENCH frame " + f.getSize() + " loc " + f.getLocation() + " insets " + f.getInsets() + " tx " + f.getGraphicsConfiguration().getDefaultTransform());
+      java.lang.reflect.Field fr = Class.forName("display.frame.MainFrame").getField("targetedFrameRate");
+      int old = fr.getInt(null);
+      fr.setInt(null, 1);
+      Thread.sleep(1500);
+      System.out.println("BENCH frame " + f.getSize() + " tx " + f.getGraphicsConfiguration().getDefaultTransform());
       final JComponent p = (JComponent) f.getContentPane().getComponent(0);
-      System.out.println("BENCH panel " + p.getClass().getName() + " " + p.getSize());
-      for (int s = 1; s <= 2; s++) {
-        BufferedImage im = new BufferedImage(p.getWidth() * s, p.getHeight() * s, BufferedImage.TYPE_INT_ARGB);
-        for (int rep = 0; rep < 3; rep++) {
-          Graphics2D g = im.createGraphics(); g.scale(s, s);
-          long t = System.nanoTime(); p.paint(g);
-          System.out.println("BENCH offscreen paint x" + s + " ms " + (System.nanoTime() - t) / 1e6); g.dispose();
-        }
-      }
-      for (int rep = 0; rep < 5; rep++) {
+      for (int ms : new int[]{1, 1, 1, 16, 16, 16}) { long t = System.nanoTime(); Thread.sleep(ms); System.out.println("BENCH sleep(" + ms + ") ms " + (System.nanoTime() - t) / 1e6); }
+      for (int rep = 0; rep < 4; rep++) {
         long t = System.nanoTime();
         EventQueue.invokeAndWait(new Runnable() { public void run() { } });
-        System.out.println("BENCH event queue wait ms " + (System.nanoTime() - t) / 1e6);
-        Thread.sleep(200);
+        System.out.println("BENCH idle event queue wait ms " + (System.nanoTime() - t) / 1e6);
       }
       for (int rep = 0; rep < 5; rep++) {
         final long[] d = new long[1];
         EventQueue.invokeAndWait(new Runnable() { public void run() { long t = System.nanoTime(); p.paintImmediately(0, 0, p.getWidth(), p.getHeight()); d[0] = System.nanoTime() - t; } });
         System.out.println("BENCH onscreen paint ms " + d[0] / 1e6);
-        Thread.sleep(200);
       }
-      BufferedImage im = new BufferedImage(800, 800, BufferedImage.TYPE_INT_ARGB);
+      BufferedImage im = new BufferedImage(p.getWidth(), p.getHeight(), BufferedImage.TYPE_INT_RGB);
+      for (int rep = 0; rep < 5; rep++) {
+        Graphics2D g = im.createGraphics();
+        long t = System.nanoTime(); p.paint(g);
+        System.out.println("BENCH offscreen paint ms " + (System.nanoTime() - t) / 1e6); g.dispose();
+      }
+      java.lang.reflect.Field lf = p.getClass().getDeclaredField("displayComponents"); lf.setAccessible(true);
+      java.util.List<?> comps = new ArrayList<Object>((java.util.List<?>) lf.get(p));
+      Object scale = Class.forName("display.frame.MainFrame").getMethod("getScale").invoke(null);
+      for (Object c : comps) {
+        Object co = c.getClass().getMethod("getCoordinates").invoke(c);
+        Object sc = co.getClass().getMethod("scale", scale.getClass()).invoke(co, scale);
+        java.lang.reflect.Method pm = null;
+        for (java.lang.reflect.Method m : c.getClass().getMethods()) if (m.getName().equals("paint") && m.getParameterTypes().length == 3) pm = m;
+        double best = 1e9;
+        for (int rep = 0; rep < 5; rep++) { Graphics2D g = im.createGraphics(); long t = System.nanoTime(); pm.invoke(c, sc, scale, g); best = Math.min(best, (System.nanoTime() - t) / 1e6); g.dispose(); }
+        System.out.println("BENCH component " + c.getClass().getName() + " / " + c.getClass().getSuperclass().getSimpleName() + " best ms " + best);
+      }
       Graphics2D g = im.createGraphics();
-      Font base = Font.createFont(Font.TRUETYPE_FONT, new File("/files/10Cent/src/resources/fonts/calligraphy.ttf"));
-      for (int rep = 0; rep < 3; rep++) {
-        long t = System.nanoTime();
-        for (int i = 0; i < 20; i++) { g.setFont(base.deriveFont(60f)); g.getFontMetrics().stringWidth("Ultimate Tic tac toe"); g.drawString("Ultimate Tic tac toe", 10, 100); }
-        System.out.println("BENCH 20 custom-font strings ms " + (System.nanoTime() - t) / 1e6);
-      }
-      for (int rep = 0; rep < 3; rep++) {
-        long t = System.nanoTime();
-        for (int i = 0; i < 20; i++) { g.setFont(new Font("Arial", Font.BOLD, 30)); g.drawString("Campaign", 10, 200); }
-        System.out.println("BENCH 20 system-font strings ms " + (System.nanoTime() - t) / 1e6);
-      }
-      BufferedImage src = javax.imageio.ImageIO.read(new File("/files/10Cent/src/resources/images/tokens/bird/default/image00.png"));
-      for (int rep = 0; rep < 3; rep++) {
-        long t = System.nanoTime();
-        for (int i = 0; i < 9; i++) g.drawImage(src, 10, 10, 180, 140, null);
-        System.out.println("BENCH 9 scaled images ms " + (System.nanoTime() - t) / 1e6);
-      }
-      long t = System.nanoTime(); g.setColor(Color.WHITE); for (int i = 0; i < 20; i++) g.fillRect(0, 0, 800, 800);
-      System.out.println("BENCH 20 fills 800x800 ms " + (System.nanoTime() - t) / 1e6);
+      BufferedImage src = javax.imageio.ImageIO.read(new File("/files/10Cent/src/resources/images/buttons/normal/default/image00.png"));
+      System.out.println("BENCH button image type " + src.getType());
+      double best = 1e9;
+      for (int rep = 0; rep < 5; rep++) { long t = System.nanoTime(); g.drawImage(src, 100, 100, 290, 57, null); best = Math.min(best, (System.nanoTime() - t) / 1e6); }
+      System.out.println("BENCH scaled button image best ms " + best);
+      best = 1e9;
+      for (int rep = 0; rep < 5; rep++) { long t = System.nanoTime(); g.setColor(Color.BLACK); g.setStroke(new BasicStroke(2.2f)); g.drawRect(100, 100, 290, 57); best = Math.min(best, (System.nanoTime() - t) / 1e6); }
+      System.out.println("BENCH stroked rectangle best ms " + best);
+      best = 1e9;
+      for (int rep = 0; rep < 5; rep++) { long t = System.nanoTime(); g.setFont(new Font("Arial", Font.BOLD, 36)); g.getFontMetrics().stringWidth("Campaign"); g.drawString("Campaign", 100, 300); best = Math.min(best, (System.nanoTime() - t) / 1e6); }
+      System.out.println("BENCH system-font string best ms " + best);
+      best = 1e9;
+      for (int rep = 0; rep < 5; rep++) { long t = System.nanoTime(); g.setColor(Color.WHITE); g.fillRect(0, 0, im.getWidth(), im.getHeight()); best = Math.min(best, (System.nanoTime() - t) / 1e6); }
+      System.out.println("BENCH background fill best ms " + best);
+      fr.setInt(null, old);
       System.out.println("BENCH done");
-    } catch (Throwable t) { System.out.println("BENCH failed " + t); }
+    } catch (Throwable t) { System.out.println("BENCH failed " + t); t.printStackTrace(); }
   }
 }

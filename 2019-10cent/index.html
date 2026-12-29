@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Roboto+Slab:wght@700&amp;display=swap">
 <link rel="stylesheet" href="../games.css">
 <script>
-// Test switches in the address: ?dpr=1 draws at one pixel per CSS pixel, ?fps=N sets the game's frame rate, ?bench prints timings.
+// Test switches in the address: ?dpr=1 draws at one pixel per CSS pixel, ?fps=N sets the game's frame rate, ?bench prints timings, ?dev waits for a start from the console.
 const query = new URLSearchParams(location.search);
 if (query.has('dpr')) Object.defineProperty(window, 'devicePixelRatio', { get: () => Number(query.get('dpr')) || 1 });
 </script>
@@ -81,9 +81,12 @@ try {
     if (!shown) { shown = true; status.textContent = 'The music starts after the first click in the game.'; }
   }, 300);
   const args = [];
+  let classPath = '/app/games/2019-10cent/launcher.jar:/app/games/2019-10cent/fxstub.jar:/app/games/2019-10cent/10Cent.jar';
   if (query.has('fps')) args.push('fps=' + parseInt(query.get('fps')));
   if (query.has('bench')) args.push('bench');
-  const code = await cheerpjRunMain('Launcher', '/app/games/2019-10cent/launcher.jar:/app/games/2019-10cent/fxstub.jar:/app/games/2019-10cent/10Cent.jar', ...args);
+  // ?dev leaves the start to the console, for trying a new launcher before it is uploaded.
+  if (query.has('dev')) await new Promise(go => { window.devStart = (cp, ...a) => { args.length = 0; args.push(...a); classPath = cp; go(); }; status.textContent = 'Waiting for devStart(classPath, ...args).'; });
+  const code = await cheerpjRunMain('Launcher', classPath, ...args);
   status.textContent = 'The game has exited (code ' + code + '). Reload the page to start again.';
 } catch (e) {
   status.textContent = 'The game could not be started in this browser: ' + e;
