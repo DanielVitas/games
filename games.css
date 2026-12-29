@@ -25,3 +25,5 @@ figcaption{font-size:15px;color:var(--muted);margin-top:4px;padding-left:17px}
 .pad .gap{flex:1}
 kbd{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px;border:1px solid var(--rule);border-radius:3px;padding:1px 5px;background:var(--box)}
 .page.wide{max-width:840px}
+h1{margin:0 0 10px;font-size:36px;font-weight:600;line-height:1.15;padding-right:40px}
+.topbar{top:44px}
