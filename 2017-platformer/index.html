@@ -7,20 +7,13 @@
 <meta name="description" content="A 2017 Java platformer physics project by Daniel Vitas, playable in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400&amp;display=swap">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Roboto+Slab:wght@700&amp;display=swap">
 <link rel="stylesheet" href="../games.css">
-<script>
-try{var t=sessionStorage.getItem('theme');}catch(e){var t=null;}
-if(t){document.documentElement.setAttribute('data-theme',t);}else{document.documentElement.removeAttribute('data-theme');}
-function toggleTheme(){var c=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var n=c==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{sessionStorage.setItem('theme',n);}catch(e){}}
-</script>
 </head>
 <body>
-<div class="page wide">
-<div class="topbar"><button type="button" class="theme-toggle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme" onclick="toggleTheme()"></button></div>
+<main class="gamepage">
 <section>
-<p class="small muted"><a href="../index.html">Old programming projects</a> · 2017</p>
+<p class="crumb"><a href="../index.html">&#8592; Old programming projects</a> · 2017</p>
 <h1>Platformer physics</h1>
 <div class="game">
 <canvas id="game" width="800" height="600" tabindex="0" aria-label="Platformer game. Click, then use A and D to move and Space to jump."></canvas>
@@ -33,8 +26,8 @@ function toggleTheme(){var c=document.documentElement.getAttribute('data-theme')
 </div>
 </div>
 <p>Click the game, then move with <kbd>A</kbd> and <kbd>D</kbd> and jump with <kbd>Space</kbd>. The other figures can be pushed. There is no goal, and nothing stops you from walking off the platform: use Restart if you fall.</p>
-<p class="actions"><a href="platformer-2017-source.zip" download>Original code (zip, 441 KB)</a></p>
-<p class="small muted">The original is a Java program; this is a JavaScript translation of its code (<a href="game.js">game.js</a>). The buttons under the game are an addition. The zip unpacks to 320 MB.</p>
+<p class="actions"><a href="platformer-2017-source.zip" download>&#8595; Code (zip, 441 KB)</a></p>
+<p class="fine">The original is a Java program; this is a JavaScript translation of its code (<a href="game.js">game.js</a>). The buttons under the game are an addition. The zip unpacks to 320 MB.</p>
 </section>
 <script src="game.js"></script>
 <script>
@@ -51,7 +44,7 @@ b.addEventListener('contextmenu',function(e){e.preventDefault();});
 });
 })();
 </script>
+</main>
 <footer>Last updated: 29 December 2026</footer>
-</div>
 </body>
 </html>
