@@ -11,11 +11,13 @@ import javax.swing.*;
  * directory is CheerpJ's /files/ storage, so this copies that folder there once
  * and then starts the unchanged game. While the game runs it keeps the game's
  * window at the size the page asks for (nSize), so it fits the browser window.
- * Arguments: fps=N sets the game's own MainFrame.targetedFrameRate; bench prints timings.
+ * Arguments: fps=N sets the game's own MainFrame.targetedFrameRate; bench or bench=SECONDS prints timings
+ * of the screen that is open after that many seconds.
  */
 public class Launcher {
   static final String BASE = "/app/games/2019-10cent/";
   private static native int nSize();
+  static long benchDelay = 15000;
 
   public static void main(String[] args) throws Exception {
     java.util.List<String> names = new ArrayList<String>();
@@ -38,6 +40,7 @@ public class Launcher {
     boolean bench = false;
     for (String a : args) {
       if (a.equals("bench")) bench = true;
+      if (a.startsWith("bench=")) { bench = true; benchDelay = 1000L * Integer.parseInt(a.substring(6)); }
       if (a.startsWith("fps=")) {
         try {
           Class.forName("display.frame.MainFrame").getField("targetedFrameRate").setInt(null, Integer.parseInt(a.substring(4)));
@@ -72,7 +75,7 @@ public class Launcher {
 
   static void bench() {
     try {
-      Thread.sleep(15000);
+      Thread.sleep(benchDelay);
       final JFrame f = frame();
       java.lang.reflect.Field fr = Class.forName("display.frame.MainFrame").getField("targetedFrameRate");
       int old = fr.getInt(null);
