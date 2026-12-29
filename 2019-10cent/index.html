@@ -19,17 +19,35 @@
 <div class="game"><div id="java" class="javabox" style="height:840px"></div></div>
 <p id="status" class="fine">Loading the Java runtime and the game (42 MB). This can take a minute.</p>
 <p class="actions"><a href="10Cent.jar" download>&#8595; Original jar (42 MB)</a><a href="https://github.com/DanielVitas/10Cent">Code on GitHub</a></p>
-<p class="fine">This is the original 2019 jar, unchanged, run in the browser by CheerpJ (a Java runtime for browsers). On the first visit it copies the game's images and music (43 MB) into the browser's storage, which takes a while.</p>
+<p class="fine">This is the original 2019 jar, unchanged, run in the browser by CheerpJ (a Java runtime for browsers); the music is played by the page. On the first visit it copies the game's images and music (43 MB) into the browser's storage, which takes a while.</p>
 </section>
 </main>
 <footer>Last updated: 29 December 2026</footer>
 <script type="module">
 const status = document.getElementById('status');
+// Music: the game asks JavaFX for it; JavaFX does not exist here, so the page plays the same mp3 files.
+const tracks = {};
+const track = src => tracks[src] || (tracks[src] = new Audio(String(src).replace(/^.*\/files\//, '')));
+let waiting = null;
+const tryPlay = a => a.play().catch(() => { waiting = a; });
+for (const ev of ['pointerdown', 'keydown'])
+  addEventListener(ev, () => { if (waiting) { const a = waiting; waiting = null; tryPlay(a); } }, true);
+const natives = {
+  Java_javafx_scene_media_MediaPlayer_nPlay: async (lib, src, vol, loop) => {
+    const a = track(src); a.loop = !!loop; a.volume = Math.max(0, Math.min(1, vol)); tryPlay(a);
+  },
+  Java_javafx_scene_media_MediaPlayer_nStop: async (lib, src) => {
+    const a = track(src); a.pause(); a.currentTime = 0; if (waiting === a) waiting = null;
+  },
+  Java_javafx_scene_media_MediaPlayer_nVolume: async (lib, src, vol) => {
+    track(src).volume = Math.max(0, Math.min(1, vol));
+  }
+};
 try {
-  await cheerpjInit({ version: 8 });
+  await cheerpjInit({ version: 8, natives });
   cheerpjCreateDisplay(-1, -1, document.getElementById('java'));
   status.textContent = 'Starting the game…';
-  const code = await cheerpjRunMain('Launcher', '/app/games/2019-10cent/launcher.jar:/app/games/2019-10cent/10Cent.jar');
+  const code = await cheerpjRunMain('Launcher', '/app/games/2019-10cent/launcher.jar:/app/games/2019-10cent/fxstub.jar:/app/games/2019-10cent/10Cent.jar');
   status.textContent = 'The game has exited (code ' + code + '). Reload the page to start again.';
 } catch (e) {
   status.textContent = 'The game could not be started in this browser: ' + e;
