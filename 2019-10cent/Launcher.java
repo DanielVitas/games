@@ -10,8 +10,9 @@ import javax.swing.*;
  * the folder "10Cent/src/resources" next to the jar. In the browser the working
  * directory is CheerpJ's /files/ storage, so this copies that folder there once
  * and then starts the unchanged game. While the game runs it keeps the game's
- * window at the size the page asks for (nSize), so it fits the browser window.
- * Arguments: fps=N sets the game's own MainFrame.targetedFrameRate; bench or bench=SECONDS prints timings
+ * window at the size the page asks for (nSize), so it fits the browser window, and saves the progress
+ * when it changes.
+ * Arguments: fps=N sets the game's own MainFrame.targetedFrameRate; stats prints thread and memory counts every 10 s; bench or bench=SECONDS prints timings
  * of the screen that is open after that many seconds.
  */
 public class Launcher {
@@ -39,6 +40,7 @@ public class Launcher {
     }
     boolean bench = false;
     for (String a : args) {
+      if (a.equals("stats")) { Thread st = new Thread("Launcher stats") { public void run() { stats(); } }; st.setDaemon(true); st.start(); }
       if (a.equals("bench")) bench = true;
       if (a.startsWith("bench=")) { bench = true; benchDelay = 1000L * Integer.parseInt(a.substring(6)); }
       if (a.startsWith("fps=")) {
@@ -55,6 +57,40 @@ public class Launcher {
     Class.forName("TenCent").getMethod("main", String[].class).invoke(null, (Object) new String[0]);
   }
 
+  // The game writes its progress file only when its window is closed, which a browser tab never does,
+  // so this calls the game's own Progress.save() whenever the progress has changed.
+  static String lastProgress;
+  static void saveProgressIfChanged() {
+    try {
+      Class<?> p = Class.forName("progress.Progress");
+      StringBuilder b = new StringBuilder();
+      for (String name : new String[]{"campaignDialog", "easy", "newestStage", "selectedPlayer", "gamesPlayed", "players", "oldPlayers"}) {
+        java.lang.reflect.Field f = p.getDeclaredField(name);
+        f.setAccessible(true);
+        b.append(f.get(null)).append(';');
+      }
+      String now = b.toString();
+      if (lastProgress != null && !lastProgress.equals(now)) p.getMethod("save").invoke(null);
+      lastProgress = now;
+    } catch (Throwable t) { }
+  }
+
+  static void stats() {
+    while (true) {
+      try {
+        Thread.sleep(10000);
+        ThreadGroup g = Thread.currentThread().getThreadGroup();
+        while (g.getParent() != null) g = g.getParent();
+        Thread[] ts = new Thread[g.activeCount() + 50];
+        int n = g.enumerate(ts, true);
+        Map<String, Integer> names = new TreeMap<String, Integer>();
+        for (int i = 0; i < n; i++) { String k = ts[i].getName().replaceAll("[0-9]+", "#"); Integer c = names.get(k); names.put(k, c == null ? 1 : c + 1); }
+        Runtime r = Runtime.getRuntime();
+        System.out.println("STATS threads " + n + " heapMB " + (r.totalMemory() - r.freeMemory()) / 1000000 + " of " + r.totalMemory() / 1000000 + " " + names);
+      } catch (Throwable t) { System.out.println("STATS failed " + t); return; }
+    }
+  }
+
   static JFrame frame() {
     for (Frame f : Frame.getFrames()) if (f instanceof JFrame && f.isVisible()) return (JFrame) f;
     return null;
@@ -64,6 +100,7 @@ public class Launcher {
     while (true) {
       try {
         Thread.sleep(300);
+        saveProgressIfChanged();
         final int s = nSize();
         final JFrame f = frame();
         if (f == null || s < 200) continue;

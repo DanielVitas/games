@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Roboto+Slab:wght@700&amp;display=swap">
 <link rel="stylesheet" href="../games.css">
 <script>
-// Test switches in the address: ?dpr=1 draws at one pixel per CSS pixel, ?fps=N sets the game's frame rate (30 if absent), ?bench or ?bench=SECONDS prints timings, ?dev waits for a start from the console.
+// Test switches in the address: ?dpr=1 draws at one pixel per CSS pixel, ?fps=N sets the game's frame rate (30 if absent), ?bench or ?bench=SECONDS prints timings, ?stats prints thread counts, ?dev waits for a start from the console.
 const query = new URLSearchParams(location.search);
 if (query.has('dpr')) Object.defineProperty(window, 'devicePixelRatio', { get: () => Number(query.get('dpr')) || 1 });
 </script>
@@ -23,7 +23,7 @@ if (query.has('dpr')) Object.defineProperty(window, 'devicePixelRatio', { get: (
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:600px"><div id="java" style="position:absolute;left:0;top:0;width:2000px;height:2000px"></div></div>
 <p id="status" class="fine">Loading the Java runtime and the game (42 MB). This can take a minute.</p>
 <p class="actions"><a href="10Cent.jar" download>&#8595; Original jar (42 MB)</a><a href="https://github.com/DanielVitas/10Cent">Code on GitHub</a></p>
-<p class="fine">The 2019 game, run in the browser by CheerpJ (a Java runtime for browsers). To keep it fast, the browser version keeps drawn text in memory and runs at 30 frames per second; the music is played by the page. The first visit copies 43 MB of images and music into the browser's storage.</p>
+<p class="fine">The 2019 game, run in the browser by CheerpJ (a Java runtime for browsers). To keep it fast, the browser version keeps drawn text in memory, stops the animations of screens you have left and runs at 30 frames per second; the music is played by the page. The first visit copies 43 MB of images and music into the browser's storage.</p>
 </section>
 </main>
 <footer>Last updated: 29 December 2026</footer>
@@ -83,6 +83,7 @@ try {
   const args = [];
   let classPath = '/app/games/2019-10cent/launcher.jar:/app/games/2019-10cent/speedup.jar:/app/games/2019-10cent/fxstub.jar:/app/games/2019-10cent/10Cent.jar';
   args.push('fps=' + (parseInt(query.get('fps')) || 30));
+  if (query.has('stats')) args.push('stats');
   if (query.has('bench')) args.push(query.get('bench') ? 'bench=' + parseInt(query.get('bench')) : 'bench');
   // ?dev leaves the start to the console, for trying a new launcher before it is uploaded.
   if (query.has('dev')) await new Promise(go => { window.devStart = (cp, ...a) => { args.length = 0; args.push(...a); classPath = cp; go(); }; status.textContent = 'Waiting for devStart(classPath, ...args).'; });
