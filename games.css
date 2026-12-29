@@ -74,3 +74,5 @@ main{padding:0 14px}
 .actions{margin-top:0}
 .media .card:has(.shot.ph){padding:8px}
 }
+.part{max-width:760px;margin:0 auto;text-align:center;font-size:22px;color:#d5def0}
+.tl+.solo{margin-top:24px}
