@@ -16,7 +16,7 @@
 <section>
 <p class="crumb"><a href="../index.html">&#8592; Old programming projects</a> · 2019</p>
 <h1>10Cent</h1>
-<div class="game"><div id="java" class="javabox" style="height:840px"></div></div>
+<div class="game"><div class="javabox" style="height:800px;overflow:hidden;position:relative"><div id="java" style="position:absolute;left:0;top:0;width:900px;height:900px"></div></div></div>
 <p id="status" class="fine">Loading the Java runtime and the game (42 MB). This can take a minute.</p>
 <p class="actions"><a href="10Cent.jar" download>&#8595; Original jar (42 MB)</a><a href="https://github.com/DanielVitas/10Cent">Code on GitHub</a></p>
 <p class="fine">This is the original 2019 jar, unchanged, run in the browser by CheerpJ (a Java runtime for browsers); the music is played by the page. On the first visit it copies the game's images and music (43 MB) into the browser's storage, which takes a while.</p>
@@ -27,7 +27,10 @@
 const status = document.getElementById('status');
 // Music: the game asks JavaFX for it; JavaFX does not exist here, so the page plays the same mp3 files.
 const tracks = {};
-const track = src => tracks[src] || (tracks[src] = new Audio(String(src).replace(/^.*\/files\//, '')));
+const track = src => {
+  if (!tracks[src]) { const a = tracks[src] = new Audio(); a.preload = 'none'; a.src = String(src).slice(String(src).indexOf('10Cent/src/')); }
+  return tracks[src];
+};
 let waiting = null;
 const tryPlay = a => a.play().catch(() => { waiting = a; });
 for (const ev of ['pointerdown', 'keydown'])
@@ -47,6 +50,17 @@ try {
   await cheerpjInit({ version: 8, natives });
   cheerpjCreateDisplay(-1, -1, document.getElementById('java'));
   status.textContent = 'Starting the game…';
+  // The game opens its window a little away from the corner; slide the display so the window fills the box.
+  const display = document.getElementById('java');
+  const fit = setInterval(() => {
+    const w = display.querySelector('.cjWindow');
+    if (!w || w.offsetWidth < 400) return;
+    const d = display.getBoundingClientRect(), r = w.getBoundingClientRect();
+    display.style.left = (d.left - r.left) + 'px';
+    display.style.top = (d.top - r.top) + 'px';
+    clearInterval(fit);
+    status.textContent = 'The music starts after the first click in the game.';
+  }, 300);
   const code = await cheerpjRunMain('Launcher', '/app/games/2019-10cent/launcher.jar:/app/games/2019-10cent/fxstub.jar:/app/games/2019-10cent/10Cent.jar');
   status.textContent = 'The game has exited (code ' + code + '). Reload the page to start again.';
 } catch (e) {
