@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platformer physics (2017) · Daniel Vitas</title>
+<meta name="description" content="A 2017 Java platformer physics project by Daniel Vitas, playable in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400&amp;display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../games.css">
+<script>
+try{var t=sessionStorage.getItem('theme');}catch(e){var t=null;}
+if(t){document.documentElement.setAttribute('data-theme',t);}else{document.documentElement.removeAttribute('data-theme');}
+function toggleTheme(){var c=document.documentElement.getAttribute('data-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');var n=c==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{sessionStorage.setItem('theme',n);}catch(e){}}
+</script>
+</head>
+<body>
+<div class="page wide">
+<div class="topbar"><button type="button" class="theme-toggle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme" onclick="toggleTheme()"></button></div><header class="small"><h1><a href="../../index.html">Daniel Vitas</a></h1></header>
+<nav aria-label="Main"><a href="../../index.html">Home</a><a href="../../publications.html">Publications</a><a href="../../talks.html">Talks</a><a href="../../teaching.html">Teaching</a><a href="../../interests.html" aria-current="page">My Other Lives</a></nav>
+<section>
+<p class="small muted"><a href="../index.html">Old programming projects</a> · 2017</p>
+<h2>Platformer physics</h2>
+<div class="game">
+<canvas id="game" width="800" height="600" tabindex="0" aria-label="Platformer game. Click, then use A and D to move and Space to jump."></canvas>
+<div class="pad" aria-label="Touch controls">
+<button type="button" data-key="65" aria-label="Move left">&#9664; A</button>
+<button type="button" data-key="68" aria-label="Move right">D &#9654;</button>
+<button type="button" data-key="32" aria-label="Jump">Jump</button>
+<span class="gap"></span>
+<button type="button" id="restart">Restart</button>
+</div>
+</div>
+<p>Click the game, then move with <kbd>A</kbd> and <kbd>D</kbd> and jump with <kbd>Space</kbd>. The other figures can be pushed. There is no goal, and nothing stops you from walking off the platform: use Restart if you fall.</p>
+<p class="actions"><a href="platformer-2017-source.zip" download>Original code (zip, 441 KB)</a></p>
+<p class="small muted">The original is a Java program; this is a JavaScript translation of its code (<a href="game.js">game.js</a>). The buttons under the game are an addition. The zip unpacks to 320 MB.</p>
+</section>
+<script src="game.js"></script>
+<script>
+(function(){
+var canvas=document.getElementById('game');
+var G=Platformer2017.start(canvas,'');
+document.getElementById('restart').addEventListener('click',function(){G.restart();canvas.focus();});
+Array.prototype.forEach.call(document.querySelectorAll('.pad button[data-key]'),function(b){
+var k=+b.getAttribute('data-key');
+function up(){G.release(k);}
+b.addEventListener('pointerdown',function(e){e.preventDefault();G.press(k);});
+b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);
+b.addEventListener('contextmenu',function(e){e.preventDefault();});
+});
+})();
+</script>
+<footer>Last updated: 29 December 2026</footer>
+</div>
+</body>
+</html>
