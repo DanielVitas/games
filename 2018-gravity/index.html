@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravity shooter, remake (2018)</title>
+<meta name="description" content="A 2018 Python game by Daniel Vitas, running in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Roboto+Slab:wght@700&amp;display=swap">
+<link rel="stylesheet" href="../games.css">
+<script>
+// Test switch in the address: ?dev waits for devStart() from the console; files put in devFiles replace those of the zip.
+const query = new URLSearchParams(location.search);
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+</head>
+<body>
+<main class="gamepage" style="padding-top:6px">
+<section>
+<p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Old programming projects</a> · 2018 · <strong>Gravity shooter, remake</strong></p>
+<div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:450px"><canvas id="canvas" tabindex="0" width="600" height="450" style="display:block;outline:none"></canvas></div>
+<p id="status" class="fine">Loading Python and the game. This can take a minute.</p>
+<p class="fine">Menus: click. In a level: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move, left mouse button shoots, right mouse button places a gravity field, <kbd>Delete</kbd> removes the field under the mouse, <kbd>-</kbd> <kbd>=</kbd> zoom, <kbd>Tab</kbd> frees or locks the view, <kbd>Space</kbd> recentres, <kbd>Esc</kbd> opens the menu. Hit all targets to win.</p>
+<p class="actions"><a href="gravity-2018-source.zip" download>&#8595; Code (zip, 176 KB)</a></p>
+<p class="fine">The 2018 Python source, run in the browser by Pyodide (Python for browsers) with pygame. Changed for the browser version: the game's threads take turns on the browser's single thread, level names are asked for in a browser prompt instead of the console, and six of the seven character pictures are replaced by plain figures (here and in the zip). Levels you save stay in this browser's storage.</p>
+</section>
+</main>
+<footer>Last updated: 30 December 2026</footer>
+<script type="module">
+const status = document.getElementById('status');
+const box = document.getElementById('box');
+const canvas = document.getElementById('canvas');
+const VERSION = '1';  // raise this number whenever the levels or settings inside gamefiles.zip change
+
+// The game's picture is 4:3; make it as large as fits in the browser window without scrolling.
+let size = [600, 450];
+const layout = () => {
+  const top = box.getBoundingClientRect().top + scrollY;
+  const maxW = box.parentElement.clientWidth - 2, maxH = innerHeight - top - 8;
+  const w = Math.max(240, Math.floor(Math.min(maxW, maxH * 4 / 3)));
+  size = [w, Math.floor(w * 3 / 4)];
+  box.style.width = size[0] + 'px';
+  box.style.height = size[1] + 'px';
+};
+layout();
+addEventListener('resize', layout);
+canvas.addEventListener('contextmenu', e => e.preventDefault());   // the right mouse button belongs to the game
+canvas.addEventListener('pointerdown', () => canvas.focus());
+
+try {
+  const pyodide = await loadPyodide({ stdout: s => console.log(s), stderr: s => console.log(s) });
+  window.pyodide = pyodide;
+  await pyodide.loadPackage('pygame-ce');
+  pyodide.canvas.setCanvas2D(canvas);
+  status.textContent = 'Unpacking the game…';
+
+  // Saved levels and settings live in the browser's storage (IndexedDB), so they are still there on the next visit.
+  const FS = pyodide.FS;
+  const sync = load => new Promise(done => FS.syncfs(load, done));
+  for (const dir of ['/game/files/levels', '/game/user_settings']) { FS.mkdirTree(dir); FS.mount(FS.filesystems.IDBFS, {}, dir); }
+  await sync(true);
+  const zip = new Uint8Array(await (await fetch('gamefiles.zip')).arrayBuffer());
+  FS.writeFile('/gamefiles.zip', zip);
+  if (query.has('dev')) {
+    window.devFiles = {};
+    await new Promise(go => { window.devStart = go; status.textContent = 'Waiting for devStart().'; });
+  }
+  pyodide.globals.set('VERSION', VERSION);
+  pyodide.globals.set('DEV_FILES', pyodide.toPy(window.devFiles || {}));
+  pyodide.runPython(`
+import os, sys, zipfile
+stamp = '/game/user_settings/browser-version.txt'
+have = open(stamp).read() if os.path.exists(stamp) else ''
+with zipfile.ZipFile('/gamefiles.zip') as z:
+    for name in z.namelist():
+        kept = name.startswith('files/levels/') or name.startswith('user_settings/')
+        if not (kept and have == VERSION):
+            z.extract(name, '/game')
+for name, text in DEV_FILES.items():
+    open('/game/' + name, 'w').write(text)
+open(stamp, 'w').write(VERSION)
+os.chdir('/game')
+sys.path[:0] = ['/game/browser', '/game']
+import browser_main
+`);
+  await sync(false);
+  setInterval(() => FS.syncfs(false, () => {}), 5000);
+  const main = pyodide.globals.get('browser_main');
+  window.browserMain = main;
+  // Tell the game the size of the box, now and whenever the browser window changes.
+  let told = '';
+  const tell = () => { if (told !== String(size)) { told = String(size); main.set_size(size[0], size[1]); } };
+  tell();
+  setInterval(tell, 500);
+  status.textContent = '';
+  canvas.focus();
+  await main.run();
+  await sync(false);
+  status.textContent = 'The game has exited. Reload the page to start again.';
+} catch (e) {
+  console.log(String(e));
+  status.textContent = 'The game could not be started in this browser: ' + String(e).slice(-300);
+}
+</script>
+</body>
+</html>
