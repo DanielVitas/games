@@ -1,0 +1,5 @@
+game;fireball1;1;resources/sounds/moves/fireball/fireball1.wav
+game;fireball2;1;resources/sounds/moves/fireball/fireball2.wav
+game;sound1;1;resources/sounds/characters/gh/sound1.wav
+game;sound2;1;resources/sounds/characters/gh/sound2.wav
+game;sound3;1;resources/sounds/characters/gh/sound3.wav
