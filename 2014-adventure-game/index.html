@@ -18,7 +18,14 @@
 <p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Old programming projects</a> · 2014 · <strong>Adventure Game</strong></p>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:360px"><canvas id="canvas" tabindex="0" width="1280" height="800" style="display:block;outline:none;width:100%;height:100%"></canvas></div>
 <p id="status" class="fine">Loading Python and the game. This can take a minute.</p>
-<p class="fine">Click the game first, then: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move, <kbd>Q</kbd> takes out or puts away the sword, the left mouse button slashes (with the sword out), <kbd>Enter</kbd> opens the inventory, <kbd>Space</kbd> pauses. On a phone, use the keys on the screen. A tap on the game is the left mouse button.</p>
+<div class="controls" aria-label="Controls">
+<figure><span class="cross"><span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span></span><figcaption>Move</figcaption></figure>
+<figure><span class="keys"><span class="k">Q</span></span><figcaption>Sword out / away</figcaption></figure>
+<figure><svg viewBox="0 0 40 60" role="img" aria-label="Left mouse button"><path d="M20 1.5H14A12.5 12.5 0 0 0 1.5 14V24H20Z" fill="#7ab4ff" stroke="#9aa0a6" stroke-width="1.5"/><path d="M20 1.5H26A12.5 12.5 0 0 1 38.5 14V24H20Z" fill="#343434" stroke="#9aa0a6" stroke-width="1.5"/><path d="M1.5 24H38.5V44A14.5 14.5 0 0 1 24 58.5H16A14.5 14.5 0 0 1 1.5 44Z" fill="#343434" stroke="#9aa0a6" stroke-width="1.5"/></svg><figcaption>Slash</figcaption></figure>
+<figure><span class="keys"><span class="k">Enter</span></span><figcaption>Inventory</figcaption></figure>
+<figure><span class="keys"><span class="k wide">Space</span></span><figcaption>Pause</figcaption></figure>
+</div>
+<p class="fine">Click the game first. Slashing needs the sword out. On a phone, use the keys on the screen; a tap on the game is the left mouse button.</p>
 <p class="actions"><a href="adventure-game-2014-source.zip" download>&#8595; Code (zip, 41 KB)</a></p>
 <p class="fine">The 2014 Python file, unchanged, run in the browser by Pyodide (Python for browsers). The pyglet library it was written for does not exist there, so a small stand-in (<a href="../lib/pyglet.py">lib/pyglet.py</a>) draws on the page instead. The game was made for a full screen of 1280 × 800.</p>
 </section>

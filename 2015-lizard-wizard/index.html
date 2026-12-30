@@ -18,7 +18,16 @@
 <p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Old programming projects</a> · 2015 · <strong>Lizard Wizard</strong></p>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:360px"><canvas id="canvas" tabindex="0" width="1200" height="800" style="display:block;outline:none;width:100%;height:100%"></canvas></div>
 <p id="status" class="fine">Loading Python and the game. This can take a minute.</p>
-<p class="fine">Menus: click. In the game, click it first, then: <kbd>A</kbd> <kbd>D</kbd> move, <kbd>W</kbd> jumps, the left mouse button shoots, <kbd>Space</kbd> picks up loot, <kbd>I</kbd> opens the inventory and skills, <kbd>Tab</kbd> the menu with the save slots, <kbd>1</kbd>–<kbd>7</kbd> use abilities. On a phone, use the keys on the screen.</p>
+<div class="controls" aria-label="Controls">
+<figure><span class="keys"><span class="k">A</span><span class="k">D</span></span><figcaption>Move</figcaption></figure>
+<figure><span class="keys"><span class="k">W</span></span><figcaption>Jump</figcaption></figure>
+<figure><svg viewBox="0 0 40 60" role="img" aria-label="Left mouse button"><path d="M20 1.5H14A12.5 12.5 0 0 0 1.5 14V24H20Z" fill="#7ab4ff" stroke="#9aa0a6" stroke-width="1.5"/><path d="M20 1.5H26A12.5 12.5 0 0 1 38.5 14V24H20Z" fill="#343434" stroke="#9aa0a6" stroke-width="1.5"/><path d="M1.5 24H38.5V44A14.5 14.5 0 0 1 24 58.5H16A14.5 14.5 0 0 1 1.5 44Z" fill="#343434" stroke="#9aa0a6" stroke-width="1.5"/></svg><figcaption>Shoot</figcaption></figure>
+<figure><span class="keys"><span class="k wide">Space</span></span><figcaption>Pick up loot</figcaption></figure>
+<figure><span class="keys"><span class="k">I</span></span><figcaption>Inventory, skills</figcaption></figure>
+<figure><span class="keys"><span class="k">Tab</span></span><figcaption>Menu, saving</figcaption></figure>
+<figure><span class="keys"><span class="k">1</span><span class="dash">&ndash;</span><span class="k">7</span></span><figcaption>Abilities</figcaption></figure>
+</div>
+<p class="fine">Click the game first; the menus are clicked. On a phone, use the keys on the screen.</p>
 <p class="actions"><a href="lizard-wizard-2015-source.zip" download>&#8595; Code (zip, 1572 KB)</a></p>
 <p class="fine">The game is Python 2 with the pyglet library and about twenty threads; none of that exists in a browser. It runs here in Pyodide (Python 3 for browsers) from an automatic conversion of the 2015 files (<a href="gamefiles.zip">gamefiles.zip</a>, with the converter <code>convert.py</code> inside): print statements and the thread module in Python 3 form, division as in Python 2, and each thread turned into a loop that takes turns with the others. A small stand-in for pyglet (<a href="../lib/pyglet.py">lib/pyglet.py</a>) draws on the page. Saved games stay in this browser&rsquo;s storage. The game&rsquo;s music is not included.</p>
 </section>
