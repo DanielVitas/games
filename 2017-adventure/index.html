@@ -23,7 +23,7 @@ const query = new URLSearchParams(location.search);
 <p id="status" class="fine">Loading the Java runtime and the game. This can take a minute.</p>
 <p class="fine">Click the game first, then: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to move and to choose, <kbd>Enter</kbd> to confirm, <kbd>Esc</kbd> to skip.</p>
 <p class="actions"><a href="adventure-2017-source.zip" download>&#8595; Code (zip, 2619 KB)</a></p>
-<p class="fine">Compiled from the 2017 source, unchanged, and run in the browser by CheerpJ (a Java runtime for browsers). The music the game played, Led Zeppelin and Nirvana recordings, is not included here or in the zip.</p>
+<p class="fine">Compiled from the 2017 source and run in the browser by CheerpJ (a Java runtime for browsers), with one change: the main loop pauses 5 ms per round, because without a pause it freezes a browser tab. The music the game played, Led Zeppelin and Nirvana recordings, is not included here or in the zip.</p>
 </section>
 </main>
 <footer>Last updated: 29 December 2026</footer>
@@ -64,7 +64,7 @@ try {
     if (!shown) { shown = true; status.textContent = ''; }
   }, 300);
   const args = [];
-  let classPath = '/app/games/2017-adventure/launcher.jar:/app/games/2017-adventure/fxstub.jar:/app/games/2017-adventure/Adventure.jar';
+  let classPath = '/app/games/2017-adventure/launcher.jar:/app/games/2017-adventure/browserfix.jar:/app/games/2017-adventure/fxstub.jar:/app/games/2017-adventure/Adventure.jar';
   if (query.has('stats')) args.push('stats');
   // ?dev leaves the start to the console, for trying a new launcher before it is uploaded.
   if (query.has('dev')) await new Promise(go => { window.devStart = (cp, ...a) => { args.length = 0; args.push(...a); classPath = cp; go(); }; status.textContent = 'Waiting for devStart(classPath, ...args).'; });
