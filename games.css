@@ -72,7 +72,8 @@ footer{max-width:1180px;margin:0 auto;padding:12px 24px 40px;text-align:center;f
 .gamehead .back{justify-self:start;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.04em;text-decoration:none;border-bottom:1px solid var(--linkline);white-space:nowrap}
 .gamehead .back:hover{border-bottom-color:var(--link)}
 .gamehead .theme-toggle{justify-self:end}
-.about{margin:12px 0;font-size:18px}
+.about{margin:0 0 10px;font-size:18px}
+.howto{margin:10px 0 12px;font-size:17px;color:var(--ink2)}
 .status{margin:8px 0 0;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.02em;color:var(--muted)}
 .status:empty{display:none}
 .touch-only{display:none}
