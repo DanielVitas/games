@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Roboto+Slab:wght@700&amp;display=swap">
 <link rel="stylesheet" href="../games.css">
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script src="../lib/touchkeys.js"></script>
 </head>
 <body>
 <main class="gamepage" style="padding-top:6px">
@@ -17,7 +18,7 @@
 <p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Old programming projects</a> · 2014 · <strong>Adventure Game</strong></p>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:360px"><canvas id="canvas" tabindex="0" width="1280" height="800" style="display:block;outline:none;width:100%;height:100%"></canvas></div>
 <p id="status" class="fine">Loading Python and the game. This can take a minute.</p>
-<p class="fine">Click the game first, then: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move, <kbd>Q</kbd> takes out or puts away the sword, the left mouse button slashes (with the sword out), <kbd>Enter</kbd> opens the inventory, <kbd>Space</kbd> pauses.</p>
+<p class="fine">Click the game first, then: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move, <kbd>Q</kbd> takes out or puts away the sword, the left mouse button slashes (with the sword out), <kbd>Enter</kbd> opens the inventory, <kbd>Space</kbd> pauses. On a phone, use the keys on the screen. A tap on the game is the left mouse button.</p>
 <p class="actions"><a href="adventure-game-2014-source.zip" download>&#8595; Code (zip, 41 KB)</a></p>
 <p class="fine">The 2014 Python file, unchanged, run in the browser by Pyodide (Python for browsers). The pyglet library it was written for does not exist there, so a small stand-in (<a href="../lib/pyglet.py">lib/pyglet.py</a>) draws on the page instead. The game was made for a full screen of 1280 × 800.</p>
 </section>
@@ -96,6 +97,8 @@ runpy.run_path(MAIN, run_name='__main__')
   const tick = pyodide.globals.get('pyglet').tick;
   status.textContent = '';
   canvas.focus();
+  touchKeys([{ id: 'w', label: 'W', code: 'KeyW' }, { id: 'a', label: 'A', code: 'KeyA' }, { id: 's', label: 'S', code: 'KeyS' }, { id: 'd', label: 'D', code: 'KeyD' }, { id: 'q', label: 'Sword', code: 'KeyQ' }, { id: 'enter', label: 'Inventory', code: 'Enter' }, { id: 'space', label: 'Pause', code: 'Space' }],
+    (key, down) => host.events.push([down ? 'keydown' : 'keyup', key.code]));
   // pyglet's main loop, one round per screen refresh.
   await new Promise(done => { const round = () => { if (tick()) requestAnimationFrame(round); else done(); }; round(); });
   status.textContent = 'The game has exited. Reload the page to start again.';

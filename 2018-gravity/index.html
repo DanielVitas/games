@@ -14,6 +14,7 @@
 const query = new URLSearchParams(location.search);
 </script>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script src="../lib/touchkeys.js"></script>
 </head>
 <body>
 <main class="gamepage" style="padding-top:6px">
@@ -21,7 +22,7 @@ const query = new URLSearchParams(location.search);
 <p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Old programming projects</a> · 2018 · <strong>Gravity shooter, remake</strong></p>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:450px"><canvas id="canvas" tabindex="0" width="600" height="450" style="display:block;outline:none"></canvas></div>
 <p id="status" class="fine">Loading Python and the game. This can take a minute.</p>
-<p class="fine">Menus: click. In a level: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move, left mouse button shoots, right mouse button places a gravity field, <kbd>Delete</kbd> removes the field under the mouse, <kbd>-</kbd> <kbd>=</kbd> zoom, <kbd>Tab</kbd> frees or locks the view, <kbd>Space</kbd> recentres, <kbd>Esc</kbd> opens the menu. Hit all targets to win.</p>
+<p class="fine">Menus: click. In a level: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move, left mouse button shoots, right mouse button places a gravity field, <kbd>Delete</kbd> removes the field under the mouse, <kbd>-</kbd> <kbd>=</kbd> zoom, <kbd>Tab</kbd> frees or locks the view, <kbd>Space</kbd> recentres, <kbd>Esc</kbd> opens the menu. Hit all targets to win. On a phone, use the keys on the screen. There a tap shoots, and Field puts a gravity field where you last tapped.</p>
 <p class="actions"><a href="gravity-2018-source.zip" download>&#8595; Code (zip, 176 KB)</a></p>
 <p class="fine">The 2018 Python source, run in the browser by Pyodide (Python for browsers) with pygame. Changed for the browser version: the game's threads take turns on the browser's single thread, level names are asked for in a browser prompt instead of the console, the text is scaled with the size of the game (it had a fixed size in pixels), and six of the seven character pictures are replaced by plain figures (here and in the zip). Levels you save stay in this browser's storage.</p>
 </section>
@@ -107,6 +108,10 @@ import browser_main
   setInterval(tell, 500);
   status.textContent = '';
   canvas.focus();
+  // On a phone: W A S D, Esc, and 'Field' for the right mouse button, which puts a gravity field where you last tapped.
+  touchKeys([{ id: 'w', label: 'W', code: 119 }, { id: 'a', label: 'A', code: 97 }, { id: 's', label: 'S', code: 115 }, { id: 'd', label: 'D', code: 100 },
+    { id: 'field', label: 'Field', button: 3 }, { id: 'esc', label: 'Esc', code: 27 }],
+    (key, down) => key.button ? main.touch_button(key.button, down) : main.touch_key(key.code, down));
   main.start();
   // The game's main loop: one round, then wait as long as the game says.
   await new Promise(done => { const round = () => { const wait = main.tick(); if (wait < 0) done(); else setTimeout(round, wait * 1000); }; round(); });

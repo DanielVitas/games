@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Roboto+Slab:wght@700&amp;display=swap">
 <link rel="stylesheet" href="../games.css">
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script src="../lib/touchkeys.js"></script>
 </head>
 <body>
 <main class="gamepage" style="padding-top:6px">
@@ -17,7 +18,7 @@
 <p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Old programming projects</a> · 2014 · <strong>PG: get to the finish line</strong></p>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:360px"><canvas id="canvas" tabindex="0" width="800" height="480" style="display:block;outline:none;width:100%;height:100%"></canvas></div>
 <p id="status" class="fine">Loading Python and the game. This can take a minute.</p>
-<p class="fine">Menus: click. In the game, click it first, then <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move the boy, one step per press. Get to the finish line on the left without touching the red box.</p>
+<p class="fine">Menus: click. In the game, click it first, then <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move the boy, one step per press. Get to the finish line on the left without touching the red box. On a phone, use the keys on the screen.</p>
 <p class="actions"><a href="pg-2014-source.zip" download>&#8595; Code (zip, 26 KB)</a></p>
 <p class="fine">The 2014 Python file, unchanged, run in the browser by Pyodide (Python for browsers). The pyglet library it was written for does not exist there, so a small stand-in (<a href="../lib/pyglet.py">lib/pyglet.py</a>) draws on the page instead. The game’s music is not included.</p>
 </section>
@@ -96,6 +97,7 @@ runpy.run_path(MAIN, run_name='__main__')
   const tick = pyodide.globals.get('pyglet').tick;
   status.textContent = '';
   canvas.focus();
+  touchKeys([{ id: 'w', label: 'W', code: 'KeyW' }, { id: 'a', label: 'A', code: 'KeyA' }, { id: 's', label: 'S', code: 'KeyS' }, { id: 'd', label: 'D', code: 'KeyD' }], (key, down) => host.events.push([down ? 'keydown' : 'keyup', key.code]));
   // pyglet's main loop, one round per screen refresh.
   await new Promise(done => { const round = () => { if (tick()) requestAnimationFrame(round); else done(); }; round(); });
   status.textContent = 'The game has exited. Reload the page to start again.';

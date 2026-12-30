@@ -14,6 +14,7 @@
 const query = new URLSearchParams(location.search);
 </script>
 <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
+<script src="../lib/touchkeys.js"></script>
 </head>
 <body>
 <main class="gamepage" style="padding-top:6px">
@@ -21,7 +22,7 @@ const query = new URLSearchParams(location.search);
 <p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Old programming projects</a> · 2017 · <strong>First turn-based RPG</strong></p>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:470px"><div id="java" style="position:absolute;left:0;top:0;width:2000px;height:2000px"></div></div>
 <p id="status" class="fine">Loading the Java runtime and the game. This can take a minute.</p>
-<p class="fine">Click the game first, then: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to move and to choose, <kbd>Enter</kbd> to confirm, <kbd>Esc</kbd> to skip.</p>
+<p class="fine">Click the game first, then: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to move and to choose, <kbd>Enter</kbd> to confirm, <kbd>Esc</kbd> to skip. On a phone, use the keys on the screen.</p>
 <p class="actions"><a href="adventure-2017-source.zip" download>&#8595; Code (zip, 2619 KB)</a></p>
 <p class="fine">Compiled from the 2017 source and run in the browser by CheerpJ (a Java runtime for browsers). Four things are changed for the browser version: the main loop pauses 5 ms per round (without a pause it freezes a browser tab), the test fight on the map is one against one (against “Copy”), sits lower on the map and is marked with a red circle, moves deal their damage, and the song tooltip is shown in the top right corner. The music is played by the page.</p>
 </section>
@@ -67,6 +68,12 @@ const natives = {
 try {
   await cheerpjInit({ version: 8, natives });
   cheerpjCreateDisplay(-1, -1, display);
+  // On a phone: the keys go to the text field through which CheerpJ reads the keyboard.
+  touchKeys([{ id: 'w', label: 'W', key: 'w', code: 'KeyW', n: 87 }, { id: 'a', label: 'A', key: 'a', code: 'KeyA', n: 65 },
+    { id: 's', label: 'S', key: 's', code: 'KeyS', n: 83 }, { id: 'd', label: 'D', key: 'd', code: 'KeyD', n: 68 },
+    { id: 'enter', label: 'Enter', key: 'Enter', code: 'Enter', n: 13 }, { id: 'esc', label: 'Esc', key: 'Escape', code: 'Escape', n: 27 }],
+    (key, down) => (display.querySelector('textarea') || document.activeElement).dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup',
+      { key: key.key, code: key.code, keyCode: key.n, which: key.n, bubbles: true, cancelable: true })));
   status.textContent = 'Starting the game…';
   // The game opens its window a little away from the corner; slide the display so the window sits exactly in the box.
   let shown = false;
