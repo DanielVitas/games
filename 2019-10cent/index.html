@@ -7,8 +7,9 @@
 <meta name="description" content="10Cent, a 2019 Java game by Daniel Vitas, running in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Roboto+Slab:wght@700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;0,600;1,400&amp;family=IBM+Plex+Mono:wght@400;600&amp;display=swap">
 <link rel="stylesheet" href="../games.css">
+<script src="../lib/theme.js"></script>
 <script>
 // Test switches in the address: ?dpr=1 draws at one pixel per CSS pixel, ?fps=N sets the game's frame rate (30 if absent), ?bench or ?bench=SECONDS prints timings, ?stats prints thread counts, ?dev waits for a start from the console.
 const query = new URLSearchParams(location.search);
@@ -19,7 +20,7 @@ if (query.has('dpr')) Object.defineProperty(window, 'devicePixelRatio', { get: (
 <body>
 <main class="gamepage" style="padding-top:6px">
 <section>
-<p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Old programming projects</a> · 2019 · <strong>10Cent</strong></p>
+<p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Games</a> · 2019 · <strong>10Cent</strong></p>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:600px"><div id="java" style="position:absolute;left:0;top:0;width:2000px;height:2000px"></div></div>
 <p id="status" class="fine">Loading the Java runtime and the game (42 MB). This can take a minute.</p>
 <p class="actions"><a href="10Cent.jar" download>&#8595; Original jar (42 MB)</a><a href="https://github.com/DanielVitas/10Cent">Code on GitHub</a></p>
