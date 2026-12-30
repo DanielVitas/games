@@ -23,7 +23,7 @@ const query = new URLSearchParams(location.search);
 <p id="status" class="fine">Loading the Java runtime and the game. This can take a minute.</p>
 <p class="fine">Click the game first, then: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> to move and to choose, <kbd>Enter</kbd> to confirm, <kbd>Esc</kbd> to skip.</p>
 <p class="actions"><a href="adventure-2017-source.zip" download>&#8595; Code (zip, 2619 KB)</a></p>
-<p class="fine">Compiled from the 2017 source and run in the browser by CheerpJ (a Java runtime for browsers), with one change: the main loop pauses 5 ms per round, because without a pause it freezes a browser tab. The music the game played, Led Zeppelin and Nirvana recordings, is not included here or in the zip.</p>
+<p class="fine">Compiled from the 2017 source and run in the browser by CheerpJ (a Java runtime for browsers). Three things are changed for the browser version: the main loop pauses 5 ms per round (without a pause it freezes a browser tab), the test fight is one against one instead of eight against seven, and moves deal their damage. The music is played by the page.</p>
 </section>
 </main>
 <footer>Last updated: 29 December 2026</footer>
@@ -44,7 +44,23 @@ const layout = () => {
 layout();
 addEventListener('resize', layout);
 
+// Music: the game asks JavaFX for it; JavaFX does not exist here, so the page plays the mp3 files.
+const tracks = {};
+const track = path => {
+  if (!tracks[path]) { const a = tracks[path] = new Audio(); a.preload = 'none'; a.src = encodeURI(path); }
+  return tracks[path];
+};
+let waiting = null;
+const tryPlay = a => a.play().catch(() => { waiting = a; });
+for (const ev of ['pointerdown', 'keydown'])
+  addEventListener(ev, () => { if (waiting) { const a = waiting; waiting = null; tryPlay(a); } }, true);
+const level = v => Math.max(0, Math.min(1, v));
 const natives = {
+  Java_javafx_scene_media_MediaPlayer_nPlay: async (lib, path, vol) => { const a = track(path); a.volume = level(vol); tryPlay(a); },
+  Java_javafx_scene_media_MediaPlayer_nPause: async (lib, path) => { const a = track(path); a.pause(); if (waiting === a) waiting = null; },
+  Java_javafx_scene_media_MediaPlayer_nStop: async (lib, path) => { const a = track(path); a.pause(); try { a.currentTime = 0; } catch (e) {} if (waiting === a) waiting = null; },
+  Java_javafx_scene_media_MediaPlayer_nVolume: async (lib, path, vol) => { track(path).volume = level(vol); },
+  Java_javafx_scene_media_MediaPlayer_nEnded: async (lib, path) => track(path).ended,
   // The launcher asks for this a few times a second and resizes the game's window to it.
   Java_Launcher_nSize: async () => size
 };
