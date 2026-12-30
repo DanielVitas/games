@@ -22,9 +22,9 @@ const query = new URLSearchParams(location.search);
 <p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Old programming projects</a> · 2018 · <strong>Gravity shooter, remake</strong></p>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:450px"><canvas id="canvas" tabindex="0" width="600" height="450" style="display:block;outline:none"></canvas></div>
 <p id="status" class="fine">Loading Python and the game. This can take a minute.</p>
-<p class="fine">Menus: click. In a level: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move, left mouse button shoots, right mouse button places a gravity field, <kbd>Delete</kbd> removes the field under the mouse, <kbd>-</kbd> <kbd>=</kbd> zoom, <kbd>Tab</kbd> frees or locks the view, <kbd>Space</kbd> recentres, <kbd>Esc</kbd> opens the menu. Hit all targets to win. On a phone, use the keys on the screen. There a tap shoots, and Field puts a gravity field where you last tapped.</p>
+<p class="fine">Menus: click. In a level: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move, left mouse button shoots, right mouse button places a gravity field, <kbd>Q</kbd> removes the field under the mouse, <kbd>-</kbd> <kbd>=</kbd> zoom, <kbd>Tab</kbd> frees or locks the view, <kbd>Space</kbd> recentres, <kbd>Esc</kbd> opens the menu. Hit all targets to win. On a phone, use the keys on the screen. There a tap shoots, and Field puts a gravity field where you last tapped.</p>
 <p class="actions"><a href="gravity-2018-source.zip" download>&#8595; Code (zip, 2.5 MB)</a></p>
-<p class="fine">The 2018 Python source, run in the browser by Pyodide (Python for browsers) with pygame. Changed for the browser version: the game's threads take turns on the browser's single thread, level names are asked for in a browser prompt instead of the console, and the text is scaled with the size of the game (it had a fixed size in pixels). Levels you save stay in this browser's storage.</p>
+<p class="fine">The 2018 Python source, run in the browser by Pyodide (Python for browsers) with pygame. Changed for the browser version: the game's threads take turns on the browser's single thread, level names are asked for in a browser prompt instead of the console, the text is scaled with the size of the game (it had a fixed size in pixels), and removing a field is on Q instead of Delete. Levels you save stay in this browser's storage.</p>
 </section>
 </main>
 <footer>Last updated: 30 December 2026</footer>
@@ -32,7 +32,7 @@ const query = new URLSearchParams(location.search);
 const status = document.getElementById('status');
 const box = document.getElementById('box');
 const canvas = document.getElementById('canvas');
-const VERSION = '2';  // raise this number whenever the levels or settings inside gamefiles.zip change
+const VERSION = '3';  // raise this number whenever the levels or settings inside gamefiles.zip change
 
 // The game's picture is 4:3; make it as large as fits in the browser window without scrolling.
 let size = [600, 450];
