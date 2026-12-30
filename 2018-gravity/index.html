@@ -33,7 +33,7 @@ const query = new URLSearchParams(location.search);
 <figure><span class="keys"><span class="k wide">Space</span></span><figcaption>Recentre</figcaption></figure>
 <figure><span class="keys"><span class="k">Esc</span></span><figcaption>Menu</figcaption></figure>
 </div>
-<p class="fine">Click the game first; the menus are clicked. Hit all targets to win. On a phone, use the keys on the screen; there a tap shoots, and Field puts a gravity field where you last tapped.</p>
+<p class="fine">Click the game first; the menus are clicked. Hit all targets to win. On a phone, use the keys on the screen; there a tap shoots, Field puts a gravity field where you last tapped, and Delete removes the field you last tapped.</p>
 <p class="actions"><a href="gravity-2018-source.zip" download>&#8595; Code (zip, 2.5 MB)</a></p>
 <p class="fine">The 2018 Python source, run in the browser by Pyodide (Python for browsers) with pygame. Changed for the browser version: the game's threads take turns on the browser's single thread, level names are asked for in a browser prompt instead of the console, the text is scaled with the size of the game (it had a fixed size in pixels), and removing a field is on Q instead of Delete. Levels you save stay in this browser's storage.</p>
 </section>
@@ -119,9 +119,10 @@ import browser_main
   setInterval(tell, 500);
   status.textContent = '';
   canvas.focus();
-  // On a phone: W A S D, Esc, and 'Field' for the right mouse button, which puts a gravity field where you last tapped.
+  // On a phone: W A S D, Esc, 'Field' for the right mouse button, which puts a gravity field where you last tapped,
+  // and 'Delete' for Q, which removes the field you last tapped.
   touchKeys([{ id: 'w', label: 'W', code: 119 }, { id: 'a', label: 'A', code: 97 }, { id: 's', label: 'S', code: 115 }, { id: 'd', label: 'D', code: 100 },
-    { id: 'field', label: 'Field', button: 3 }, { id: 'esc', label: 'Esc', code: 27 }],
+    { id: 'field', label: 'Field', button: 3 }, { id: 'del', label: 'Delete', code: 113 }, { id: 'esc', label: 'Esc', code: 27 }],
     (key, down) => key.button ? main.touch_button(key.button, down) : main.touch_key(key.code, down));
   main.start();
   // The game's main loop: one round, then wait as long as the game says.
