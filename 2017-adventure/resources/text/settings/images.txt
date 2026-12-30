@@ -38,3 +38,4 @@
 0.25;0.25;ah-s-down-1;resources/images/gamecharacters/ahmed/standing/ah-s-down-1.png
 0.25;0.25;ah-s-left-1;resources/images/gamecharacters/ahmed/standing/ah-s-left-1.png
 0.25;0.25;ah-s-right-1;resources/images/gamecharacters/ahmed/standing/ah-s-right-1.png
+0.25;0.25;fight-circle;resources/images/signs/fight-circle.png

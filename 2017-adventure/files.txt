@@ -33,6 +33,7 @@ resources/images/gamecharacters/generichero/walking/right/gh-w-right-1.png
 resources/images/gamecharacters/generichero/walking/up/gh-w-up-1.png
 resources/images/roads/horizontal/road-horizontal-1.png
 resources/images/roads/up/road-vertical-1.png
+resources/images/signs/fight-circle.png
 resources/images/text/defeat.bmp
 resources/images/text/victory.bmp
 resources/images/tooltipimages/boots.bmp
