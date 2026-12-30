@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First programs (2014): text games</title>
+<meta name="description" content="Text games from 2014 by Daniel Vitas, running in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Roboto+Slab:wght@700&amp;display=swap">
+<link rel="stylesheet" href="../games.css">
+<style>
+#tabs { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 6px; }
+#tabs button { font:inherit; font-size:14px; padding:5px 10px; border:1px solid #55595c; border-radius:6px; background:#2b2d2f; color:#e8e8e8; cursor:pointer; }
+#tabs button[aria-pressed="true"] { background:#7ab4ff; border-color:#7ab4ff; color:#111; font-weight:600; }
+#term { box-sizing:border-box; height:420px; overflow-y:auto; margin:0; padding:10px 12px; background:#0c0c0c; border:1px solid #55595c; color:#d6d6d6; font:15px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; cursor:text; }
+#term .typed { color:#8fd18f; }
+#term .err { color:#ff8a80; }
+#term .end { color:#8a8f94; }
+#term input { font:inherit; font-size:16px; color:#8fd18f; background:transparent; border:0; outline:0; padding:0; margin:0; width:12ch; min-width:2ch; caret-color:#8fd18f; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+</head>
+<body>
+<main class="gamepage" style="padding-top:6px">
+<section>
+<p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Old programming projects</a> · 2014 · <strong>First programs: text games</strong></p>
+<div id="tabs"></div>
+<div id="term" aria-live="polite"></div>
+<p id="about" class="fine"></p>
+<p class="actions"><a id="code" href="#" download>&#8595; Code</a><a id="again" href="#">&#8635; Start again</a></p>
+<p class="fine">The 2014 Python 2 files, unchanged, run in the browser by Skulpt (Python written in JavaScript). Type an answer and press Enter; where the program only waits, just press Enter.</p>
+</section>
+</main>
+<footer>Last updated: 30 December 2026</footer>
+<script>
+const PROGRAMS = [
+  { file: 'rps.py', name: 'Rock, paper, scissors', date: '21 June 2014', about: 'My earliest dated file. Answer in lower case: rock, paper or scissors. It never ends by itself.' },
+  { file: 'Text_Game.py', name: 'Glowrol Horror', date: '5 July 2014', about: 'A story with choices. Answer with the word or with its number, counting from 0. Unfinished: the story stops at the cave.' },
+  { file: 'Lucky.py', name: 'Lucky', date: '19 July 2014', about: 'Say how many turns you will last, then keep pressing Enter. Each press is a coin toss.' },
+  { file: 'Pokemon.py', name: 'Pokemon', date: '7 August 2014', about: 'A text battle. Answer F to fight, then type the name of a move. The file was left in the middle of a rewrite: it stops with an error at the enemy\u2019s first move.' }
+];
+const term = document.getElementById('term'), tabs = document.getElementById('tabs');
+const about = document.getElementById('about'), code = document.getElementById('code');
+let run = 0, current = 0, cancel = null;
+
+// The terminal is as tall as fits in the browser window without scrolling.
+const layout = () => { const top = term.getBoundingClientRect().top + scrollY; term.style.height = Math.max(220, innerHeight - top - 8) + 'px'; };
+addEventListener('resize', layout);
+
+const add = (text, cls) => { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; term.appendChild(s); term.scrollTop = term.scrollHeight; };
+
+// raw_input(): print the question, put a text field after it, and go on when Enter is pressed.
+const ask = (mine, prompt) => new Promise((answer, stop) => {
+  if (mine !== run) return stop(new Error('stopped'));
+  add(prompt);
+  const field = document.createElement('input');
+  field.setAttribute('autocapitalize', 'off'); field.setAttribute('autocomplete', 'off'); field.setAttribute('autocorrect', 'off'); field.spellcheck = false;
+  field.setAttribute('aria-label', prompt || 'Press Enter to continue');
+  field.addEventListener('input', () => { field.style.width = Math.max(12, field.value.length + 2) + 'ch'; });
+  field.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const value = field.value; cancel = null; field.remove(); add(value + '\n', 'typed'); answer(value);
+  });
+  cancel = () => { field.remove(); stop(new Error('stopped')); };
+  term.appendChild(field); term.scrollTop = term.scrollHeight;
+  field.focus({ preventScroll: true });
+});
+term.addEventListener('click', () => { const f = term.querySelector('input'); if (f && !String(getSelection())) f.focus({ preventScroll: true }); });
+
+async function start(index) {
+  if (cancel) { const c = cancel; cancel = null; c(); }
+  const mine = ++run; current = index;
+  const p = PROGRAMS[index];
+  [...tabs.children].forEach((b, i) => b.setAttribute('aria-pressed', i === index));
+  about.textContent = p.date + '. ' + p.about;
+  code.href = p.file; code.textContent = '\u2193 Code (' + p.file + ')';
+  term.textContent = '';
+  let source;
+  try { source = await (await fetch(p.file)).text(); } catch (e) { add('Could not load ' + p.file + '.\n', 'err'); return; }
+  if (mine !== run) return;
+  Sk.configure({
+    __future__: Sk.python2,
+    output: text => { if (mine === run) add(text); },
+    read: name => { if (!Sk.builtinFiles || Sk.builtinFiles.files[name] === undefined) throw "File not found: '" + name + "'"; return Sk.builtinFiles.files[name]; },
+    inputfun: prompt => ask(mine, prompt), inputfunTakesPrompt: true,
+    execLimit: null
+  });
+  try {
+    await Sk.misceval.asyncToPromise(() => Sk.importMainWithBody('<stdin>', false, source, true));
+    if (mine === run) add('\n[the program has ended]\n', 'end');
+  } catch (e) {
+    if (mine !== run || /stopped/.test(String(e))) return;
+    add('\n' + String(e).replace(/^ExternalError: /, '') + '\n', 'err');
+    add('[the program has stopped with this error]\n', 'end');
+  }
+}
+PROGRAMS.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.addEventListener('click', () => start(i)); tabs.appendChild(b); });
+document.getElementById('again').addEventListener('click', e => { e.preventDefault(); start(current); });
+layout();
+const wanted = PROGRAMS.findIndex(p => p.file === decodeURIComponent(location.hash.slice(1)));
+start(wanted < 0 ? 0 : wanted);
+</script>
+</body>
+</html>
