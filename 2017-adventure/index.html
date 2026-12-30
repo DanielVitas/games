@@ -73,7 +73,7 @@ try {
     { id: 's', label: 'S', key: 's', code: 'KeyS', n: 83 }, { id: 'd', label: 'D', key: 'd', code: 'KeyD', n: 68 },
     { id: 'enter', label: 'Enter', key: 'Enter', code: 'Enter', n: 13 }, { id: 'esc', label: 'Esc', key: 'Escape', code: 'Escape', n: 27 }],
     (key, down) => (display.querySelector('textarea') || document.activeElement).dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup',
-      { key: key.key, code: key.code, keyCode: key.n, which: key.n, bubbles: true, cancelable: true })));
+      { key: key.key, code: key.code, keyCode: key.n, which: key.n, bubbles: true, cancelable: true })), 300);
   status.textContent = 'Starting the game…';
   // The game opens its window a little away from the corner; slide the display so the window sits exactly in the box.
   let shown = false;
