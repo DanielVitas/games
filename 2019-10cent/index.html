@@ -18,16 +18,16 @@ if (query.has('dpr')) Object.defineProperty(window, 'devicePixelRatio', { get: (
 <script src="https://cjrtnc.leaningtech.com/5.0/loader.js"></script>
 </head>
 <body>
-<main class="gamepage" style="padding-top:6px">
+<main class="gamepage">
+<header class="gamehead"><a class="back" href="../index.html">&#8592; Games</a><h1>10Cent</h1><button type="button" class="theme-toggle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme" onclick="toggleTheme()"></button></header>
 <section>
-<p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Games</a> · 2019 · <strong>10Cent</strong></p>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:600px"><div id="java" style="position:absolute;left:0;top:0;width:2000px;height:2000px"></div></div>
-<p id="status" class="fine">Loading the Java runtime and the game (42 MB). This can take a minute.</p>
-<p class="actions"><a href="10Cent.jar" download>&#8595; Original jar (42 MB)</a><a href="https://github.com/DanielVitas/10Cent">Code on GitHub</a></p>
-<p class="fine">The 2019 game, run in the browser by CheerpJ (a Java runtime for browsers). To keep it fast, the browser version keeps drawn text in memory, stops the animations of screens you have left and runs at 30 frames per second; the music is played by the page. The first visit copies 43 MB of images and music into the browser's storage.</p>
+<p id="status" class="status">Loading (42 MB)… This can take a minute.</p>
+<p class="about">A game with a campaign, a practice mode, sound and a minimax AI opponent. Played with the mouse.</p>
+<p class="actions"><a href="10Cent.jar" download>&#8595; Download (jar, 42 MB)</a><a href="https://github.com/DanielVitas/10Cent">Code on GitHub</a><button type="button" id="restart">&#8635; Restart</button></p>
 </section>
 </main>
-<footer>Last updated: 29 December 2026</footer>
+<footer>Last updated: 30 December 2026</footer>
 <script type="module">
 const status = document.getElementById('status');
 const box = document.getElementById('box');
@@ -89,10 +89,11 @@ try {
   // ?dev leaves the start to the console, for trying a new launcher before it is uploaded.
   if (query.has('dev')) await new Promise(go => { window.devStart = (cp, ...a) => { args.length = 0; args.push(...a); classPath = cp; go(); }; status.textContent = 'Waiting for devStart(classPath, ...args).'; });
   const code = await cheerpjRunMain('Launcher', classPath, ...args);
-  status.textContent = 'The game has exited (code ' + code + '). Reload the page to start again.';
+  status.textContent = 'The game has ended. Press Restart to play again.';
 } catch (e) {
   status.textContent = 'The game could not be started in this browser: ' + e;
 }
 </script>
+<script>document.getElementById('restart').addEventListener('click', () => location.reload());</script>
 </body>
 </html>

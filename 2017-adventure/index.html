@@ -18,22 +18,21 @@ const query = new URLSearchParams(location.search);
 <script src="../lib/touchkeys.js"></script>
 </head>
 <body>
-<main class="gamepage" style="padding-top:6px">
+<main class="gamepage">
+<header class="gamehead"><a class="back" href="../index.html">&#8592; Games</a><h1>First turn-based RPG</h1><button type="button" class="theme-toggle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme" onclick="toggleTheme()"></button></header>
 <section>
-<p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Games</a> · 2017 · <strong>First turn-based RPG</strong></p>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:470px"><div id="java" style="position:absolute;left:0;top:0;width:2000px;height:2000px"></div></div>
-<p id="status" class="fine">Loading the Java runtime and the game. This can take a minute.</p>
+<p id="status" class="status">Loading… This can take a minute.</p>
+<p class="about">A turn-based RPG with dialogue options, music and combat modelled on Final Fantasy 1. Click the game first. <span class="touch-only">On a phone, use the keys on the screen.</span></p>
 <div class="controls" aria-label="Controls">
 <figure><span class="cross"><span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span></span><figcaption>Move, choose</figcaption></figure>
 <figure><span class="keys"><span class="k">Enter</span></span><figcaption>Confirm</figcaption></figure>
 <figure><span class="keys"><span class="k">Esc</span></span><figcaption>Skip</figcaption></figure>
 </div>
-<p class="fine">Click the game first. On a phone, use the keys on the screen.</p>
-<p class="actions"><a href="adventure-2017-source.zip" download>&#8595; Code (zip, 2619 KB)</a></p>
-<p class="fine">Compiled from the 2017 source and run in the browser by CheerpJ (a Java runtime for browsers). Four things are changed for the browser version: the main loop pauses 5 ms per round (without a pause it freezes a browser tab), the test fight on the map is one against one (against “Copy”), sits lower on the map and is marked with a red circle, moves deal their damage, and the song tooltip is shown in the top right corner. The music is played by the page.</p>
+<p class="actions"><a href="adventure-2017-source.zip" download>&#8595; Download code (zip, 2.6 MB)</a><button type="button" id="restart">&#8635; Restart</button></p>
 </section>
 </main>
-<footer>Last updated: 29 December 2026</footer>
+<footer>Last updated: 30 December 2026</footer>
 <script type="module">
 const status = document.getElementById('status');
 const box = document.getElementById('box');
@@ -99,10 +98,11 @@ try {
   // ?dev leaves the start to the console, for trying a new launcher before it is uploaded.
   if (query.has('dev')) await new Promise(go => { window.devStart = (cp, ...a) => { args.length = 0; args.push(...a); classPath = cp; go(); }; status.textContent = 'Waiting for devStart(classPath, ...args).'; });
   const code = await cheerpjRunMain('Launcher', classPath, ...args);
-  status.textContent = 'The game has exited (code ' + code + '). Reload the page to start again.';
+  status.textContent = 'The game has ended. Press Restart to play again.';
 } catch (e) {
   status.textContent = 'The game could not be started in this browser: ' + e;
 }
 </script>
+<script>document.getElementById('restart').addEventListener('click', () => location.reload());</script>
 </body>
 </html>

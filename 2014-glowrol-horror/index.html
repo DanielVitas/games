@@ -26,14 +26,13 @@
 <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
 </head>
 <body>
-<main class="gamepage" style="padding-top:6px">
+<main class="gamepage">
+<header class="gamehead"><a class="back" href="../index.html">&#8592; Games</a><h1>Glowrol Horror</h1><button type="button" class="theme-toggle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme" onclick="toggleTheme()"></button></header>
 <section>
-<p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Games</a> · 2014 · <strong>Glowrol Horror</strong></p>
 <div id="tabs" hidden></div>
 <div id="term" aria-live="polite"></div>
-<p id="about" class="fine"></p>
-<p class="actions"><a id="code" href="#" download>&#8595; Code</a><a id="again" href="#">&#8635; Start again</a></p>
-<p class="fine">The 2014 Python 2 file, unchanged, run in the browser by Skulpt (Python written in JavaScript). Type an answer and press Enter; where the program only waits, just press Enter.</p>
+<p class="about">A horror story with choices. Unfinished: the story stops at the cave, and after a crossed-out answer the program just ends. Type an answer (the word, or its number counting from 0) and press Enter; where the program only waits, just press Enter.</p>
+<p class="actions"><a id="code" href="Text_Game.py" download>&#8595; Download code</a><button type="button" id="again">&#8635; Restart</button></p>
 </section>
 </main>
 <footer>Last updated: 30 December 2026</footer>
@@ -42,7 +41,7 @@ const PROGRAMS = [
   { file: 'Text_Game.py', name: 'Glowrol Horror', date: '5 July 2014', about: 'A story with choices. Answer with the word or with its number, counting from 0. Unfinished: the story stops at the cave, and after a crossed-out answer the program just ends.' }
 ];
 const term = document.getElementById('term'), tabs = document.getElementById('tabs');
-const about = document.getElementById('about'), code = document.getElementById('code');
+const code = document.getElementById('code');
 let run = 0, current = 0, cancel = null;
 
 // The terminal is as tall as fits in the browser window without scrolling.
@@ -92,8 +91,7 @@ async function start(index) {
   const mine = ++run; current = index;
   const p = PROGRAMS[index];
   [...tabs.children].forEach((b, i) => b.setAttribute('aria-pressed', i === index));
-  about.textContent = p.date + '. ' + p.about;
-  code.href = p.file; code.textContent = '\u2193 Code (' + p.file + ')';
+  code.href = p.file;
   term.textContent = '';
   let source;
   try { source = await (await fetch(p.file)).text(); } catch (e) { add('Could not load ' + p.file + '.\n', 'err'); return; }

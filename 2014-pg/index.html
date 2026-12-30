@@ -14,18 +14,17 @@
 <script src="../lib/touchkeys.js"></script>
 </head>
 <body>
-<main class="gamepage" style="padding-top:6px">
+<main class="gamepage">
+<header class="gamehead"><a class="back" href="../index.html">&#8592; Games</a><h1>PG</h1><button type="button" class="theme-toggle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme" onclick="toggleTheme()"></button></header>
 <section>
-<p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Games</a> · 2014 · <strong>PG: get to the finish line</strong></p>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:360px"><canvas id="canvas" tabindex="0" width="800" height="480" style="display:block;outline:none;width:100%;height:100%"></canvas></div>
-<p id="status" class="fine">Loading Python and the game. This can take a minute.</p>
+<p id="status" class="status">Loading… This can take a minute.</p>
+<p class="about">Get the boy to the finish line on the left without touching the red box; he moves one step per key press. There is a menu and three difficulties. Click the game first. <span class="touch-only">On a phone, use the keys on the screen.</span></p>
 <div class="controls" aria-label="Controls">
 <figure><span class="cross"><span class="k">W</span><span class="k">A</span><span class="k">S</span><span class="k">D</span></span><figcaption>Move</figcaption></figure>
 <figure><svg viewBox="0 0 40 60" role="img" aria-label="Left mouse button"><path d="M20 1.5H14A12.5 12.5 0 0 0 1.5 14V24H20Z" fill="#7ab4ff" stroke="#9aa0a6" stroke-width="1.5"/><path d="M20 1.5H26A12.5 12.5 0 0 1 38.5 14V24H20Z" fill="#343434" stroke="#9aa0a6" stroke-width="1.5"/><path d="M1.5 24H38.5V44A14.5 14.5 0 0 1 24 58.5H16A14.5 14.5 0 0 1 1.5 44Z" fill="#343434" stroke="#9aa0a6" stroke-width="1.5"/></svg><figcaption>Menus</figcaption></figure>
 </div>
-<p class="fine">Click the game first. The boy moves one step per key press. Get to the finish line on the left without touching the red box. On a phone, use the keys on the screen.</p>
-<p class="actions"><a href="pg-2014-source.zip" download>&#8595; Code (zip, 26 KB)</a></p>
-<p class="fine">The 2014 Python file, unchanged, run in the browser by Pyodide (Python for browsers). The pyglet library it was written for does not exist there, so a small stand-in (<a href="../lib/pyglet.py">lib/pyglet.py</a>) draws on the page instead; the music is played by the page.</p>
+<p class="actions"><a href="pg-2014-source.zip" download>&#8595; Download code (zip, 26 KB)</a><button type="button" id="restart">&#8635; Restart</button></p>
 </section>
 </main>
 <footer>Last updated: 30 December 2026</footer>
@@ -105,11 +104,12 @@ runpy.run_path(MAIN, run_name='__main__')
   touchKeys([{ id: 'w', label: 'W', code: 'KeyW' }, { id: 'a', label: 'A', code: 'KeyA' }, { id: 's', label: 'S', code: 'KeyS' }, { id: 'd', label: 'D', code: 'KeyD' }], (key, down) => host.events.push([down ? 'keydown' : 'keyup', key.code]));
   // pyglet's main loop, one round per screen refresh.
   await new Promise(done => { const round = () => { if (tick()) requestAnimationFrame(round); else done(); }; round(); });
-  status.textContent = 'The game has exited. Reload the page to start again.';
+  status.textContent = 'The game has ended. Press Restart to play again.';
 } catch (e) {
   console.log(String(e));
   status.textContent = 'The game could not be started in this browser: ' + String(e).slice(-300);
 }
 </script>
+<script>document.getElementById('restart').addEventListener('click', () => location.reload());</script>
 </body>
 </html>

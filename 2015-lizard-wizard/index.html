@@ -14,11 +14,12 @@
 <script src="../lib/touchkeys.js"></script>
 </head>
 <body>
-<main class="gamepage" style="padding-top:6px">
+<main class="gamepage">
+<header class="gamehead"><a class="back" href="../index.html">&#8592; Games</a><h1>Lizard Wizard</h1><button type="button" class="theme-toggle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme" onclick="toggleTheme()"></button></header>
 <section>
-<p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Games</a> · 2015 · <strong>Lizard Wizard</strong></p>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:360px"><canvas id="canvas" tabindex="0" width="1200" height="800" style="display:block;outline:none;width:100%;height:100%"></canvas></div>
-<p id="status" class="fine">Loading Python and the game. This can take a minute.</p>
+<p id="status" class="status">Loading… This can take a minute.</p>
+<p class="about">A 2D shooter with a randomly generated map, weapons dropped by enemies, experience levels and saving. The music is not included. Click the game first; the menus work with the mouse. <span class="touch-only">On a phone, use the keys on the screen.</span></p>
 <div class="controls" aria-label="Controls">
 <figure><span class="keys"><span class="k">A</span><span class="k">D</span></span><figcaption>Move</figcaption></figure>
 <figure><span class="keys"><span class="k">W</span></span><figcaption>Jump</figcaption></figure>
@@ -28,9 +29,7 @@
 <figure><span class="keys"><span class="k">Tab</span></span><figcaption>Menu, saving</figcaption></figure>
 <figure><span class="keys"><span class="k">1</span><span class="dash">&ndash;</span><span class="k">7</span></span><figcaption>Abilities</figcaption></figure>
 </div>
-<p class="fine">Click the game first; the menus are clicked. On a phone, use the keys on the screen.</p>
-<p class="actions"><a href="lizard-wizard-2015-source.zip" download>&#8595; Code (zip, 1572 KB)</a></p>
-<p class="fine">The game is Python 2 with the pyglet library and about twenty threads; none of that exists in a browser. It runs here in Pyodide (Python 3 for browsers) from an automatic conversion of the 2015 files (<a href="gamefiles.zip">gamefiles.zip</a>, with the converter <code>convert.py</code> inside): print statements and the thread module in Python 3 form, division as in Python 2, and each thread turned into a loop that takes turns with the others. A small stand-in for pyglet (<a href="../lib/pyglet.py">lib/pyglet.py</a>) draws on the page. Saved games stay in this browser&rsquo;s storage. The game&rsquo;s music is not included.</p>
+<p class="actions"><a href="lizard-wizard-2015-source.zip" download>&#8595; Download code (zip, 1.6 MB)</a><button type="button" id="restart">&#8635; Restart</button></p>
 </section>
 </main>
 <footer>Last updated: 30 December 2026</footer>
@@ -113,11 +112,12 @@ runpy.run_path(MAIN, run_name='__main__')
     (key, down) => host.events.push([down ? 'keydown' : 'keyup', key.code]));
   // pyglet's main loop, one round per screen refresh.
   await new Promise(done => { const round = () => { if (tick()) requestAnimationFrame(round); else done(); }; round(); });
-  status.textContent = 'The game has exited. Reload the page to start again.';
+  status.textContent = 'The game has ended. Press Restart to play again.';
 } catch (e) {
   console.log(String(e));
   status.textContent = 'The game could not be started in this browser: ' + String(e).slice(-300);
 }
 </script>
+<script>document.getElementById('restart').addEventListener('click', () => location.reload());</script>
 </body>
 </html>

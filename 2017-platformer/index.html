@@ -13,26 +13,22 @@
 </head>
 <body>
 <main class="gamepage">
+<header class="gamehead"><a class="back" href="../index.html">&#8592; Games</a><h1>Platformer physics</h1><button type="button" class="theme-toggle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme" onclick="toggleTheme()"></button></header>
 <section>
-<p class="crumb"><a href="../index.html">&#8592; Games</a> · 2017</p>
-<h1>Platformer physics</h1>
 <div class="game">
 <canvas id="game" width="800" height="600" tabindex="0" aria-label="Platformer game. Click, then use A and D to move and Space to jump."></canvas>
 <div class="pad" aria-label="Touch controls">
 <button type="button" data-key="65" aria-label="Move left">&#9664; A</button>
 <button type="button" data-key="68" aria-label="Move right">D &#9654;</button>
 <button type="button" data-key="32" aria-label="Jump">Jump</button>
-<span class="gap"></span>
-<button type="button" id="restart">Restart</button>
 </div>
 </div>
+<p class="about">A test level: a figure that walks and jumps, three others that can be pushed, gravity and friction. There is no goal, and nothing stops you from walking off the platform; press Restart if you fall. Click the game first. <span class="touch-only">On a phone, use the buttons under the game.</span></p>
 <div class="controls" aria-label="Controls">
 <figure><span class="keys"><span class="k">A</span><span class="k">D</span></span><figcaption>Move</figcaption></figure>
 <figure><span class="keys"><span class="k wide">Space</span></span><figcaption>Jump</figcaption></figure>
 </div>
-<p>Click the game first. The other figures can be pushed. There is no goal, and nothing stops you from walking off the platform: use Restart if you fall.</p>
-<p class="actions"><a href="platformer-2017-source.zip" download>&#8595; Code (zip, 441 KB)</a></p>
-<p class="fine">The original is a Java program; this is a JavaScript translation of its code (<a href="game.js">game.js</a>). The buttons under the game are an addition. The zip unpacks to 320 MB.</p>
+<p class="actions"><a href="platformer-2017-source.zip" download>&#8595; Download code (zip, 441 KB)</a><button type="button" id="restart">&#8635; Restart</button></p>
 </section>
 <script src="game.js"></script>
 <script>
@@ -50,6 +46,6 @@ b.addEventListener('contextmenu',function(e){e.preventDefault();});
 })();
 </script>
 </main>
-<footer>Last updated: 29 December 2026</footer>
+<footer>Last updated: 30 December 2026</footer>
 </body>
 </html>
