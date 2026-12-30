@@ -73,7 +73,7 @@ footer{max-width:1180px;margin:0 auto;padding:12px 24px 40px;text-align:center;f
 .gamehead .back:hover{border-bottom-color:var(--link)}
 .gamehead .theme-toggle{justify-self:end}
 .about{margin:0 0 10px;font-size:18px}
-.howto{margin:14px 0 18px;font-size:17px;color:var(--ink2);text-align:center}
+.howto{margin:14px 0 18px;font-size:17px;color:var(--ink2)}
 .status{margin:8px 0 0;font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.02em;color:var(--muted)}
 .status:empty{display:none}
 .touch-only{display:none}
@@ -87,7 +87,7 @@ footer{max-width:1180px;margin:0 auto;padding:12px 24px 40px;text-align:center;f
 .pad button:active{border-color:var(--link)}
 .pad .gap{flex:1}
 kbd{font-family:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px;border:1px solid var(--muted);border-radius:3px;padding:1px 5px;background:var(--card)}
-.gamepage .actions{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 12px;padding-top:18px;border-top:1px solid var(--rule)}
+.gamepage .actions{flex-direction:row;flex-wrap:wrap;gap:10px;margin:0 0 12px;padding-top:18px;border-top:1px solid var(--rule)}
 .actions button{display:block;margin:0;padding:7px 12px;border:1px solid var(--link);border-radius:3px;background:none;color:var(--link);font:inherit;cursor:pointer}
 .actions button:hover{background:var(--card)}
 @media not all and (hover:none) and (pointer:coarse){.pad{display:none}}
