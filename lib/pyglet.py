@@ -1,7 +1,9 @@
 # A small stand-in for the pyglet library, for running my 2014 pyglet games in a browser (Pyodide).
-# It covers only what those games use: a window with events, images, text labels, sprites in batches, the
-# clock and music. Drawing goes to an HTML canvas; the page (index.html) supplies the canvas, the decoded
+# It covers only what those games use: a window with events, images, animations, text labels, sprites in
+# batches, the keyboard state, the clock and music. Drawing goes to an HTML canvas; the page (index.html) supplies the canvas, the decoded
 # pictures and the keyboard and mouse events through the object `pygletHost`.
+import math
+import os
 import sys
 import time
 import types
@@ -9,9 +11,15 @@ import weakref
 
 import js
 
+try:
+    from pyodide.ffi import to_js
+except ImportError:      # outside a browser (tests)
+    def to_js(x):
+        return x
+
 host = js.pygletHost
 ctx = host.canvas.getContext('2d')
-state = {'window': None, 'scheduled': [], 'running': False, 'exited': False}
+state = {'window': None, 'scheduled': [], 'running': False, 'exited': False, 'fps': 0.0, 'last_tick': None, 'buttons': 0, 'mouse': (0, 0)}
 
 
 def _module(name, **members):
@@ -28,32 +36,40 @@ class Window(object):
         if fullscreen or width is None or height is None:
             width, height = int(host.fullscreenWidth), int(host.fullscreenHeight)
         self.width, self.height = int(width), int(height)
-        self.handlers = {}
+        self.handlers = {}          # event name -> functions, the newest first
         host.canvas.width, host.canvas.height = self.width, self.height
         host.resized()
         state['window'] = self
 
     def event(self, *args):
         if len(args) == 1 and callable(args[0]):      # @window.event
-            self.handlers[args[0].__name__] = args[0]
+            self.handlers.setdefault(args[0].__name__, []).insert(0, args[0])
             return args[0]
         name = args[0]                                 # @window.event('on_draw')
 
         def decorator(function):
-            self.handlers[name] = function
+            self.handlers.setdefault(name, []).insert(0, function)
             return function
         return decorator
 
     def push_handlers(self, *objects, **named):
-        self.handlers.update(named)
+        for name, function in named.items():
+            self.handlers.setdefault(name, []).insert(0, function)
         for obj in objects:
             for name in dir(obj):
                 if name.startswith('on_'):
-                    self.handlers[name] = getattr(obj, name)
+                    self.handlers.setdefault(name, []).insert(0, getattr(obj, name))
 
     def dispatch(self, name, *args):
-        if name in self.handlers:
-            return self.handlers[name](*args)
+        for function in list(self.handlers.get(name, [])):
+            if function(*args):                         # a handler that returns True stops the others
+                return True
+
+    def set_minimum_size(self, width, height):
+        pass
+
+    def set_size(self, width, height):
+        pass
 
     def clear(self):
         ctx.fillStyle = '#000'
@@ -94,22 +110,63 @@ def _symbol(code):   # the browser's name of a key ('KeyW') -> pyglet's number f
     return 0
 
 
+class KeyStateHandler(dict):
+    """keys[symbol] is True while that key is held down."""
+
+    def on_key_press(self, symbol, modifiers):
+        self[symbol] = True
+
+    def on_key_release(self, symbol, modifiers):
+        self[symbol] = False
+
+    def __getitem__(self, symbol):
+        return self.get(symbol, False)
+
+
 window = _module('window', Window=Window)
-window.key = _module('window.key', **_key)
+window.key = _module('window.key', KeyStateHandler=KeyStateHandler, **_key)
 window.mouse = _module('window.mouse', LEFT=1, MIDDLE=2, RIGHT=4)
 _buttons = {0: 1, 1: 2, 2: 4}
 
 
 # ---------------------------------------------------------------- pictures
+def _to_canvas(picture):
+    """A picture opened with PIL -> a canvas (or several, side by side, when it is too big for one)."""
+    picture = picture.convert('RGBA')
+    width, height = picture.size
+    strip = width if width * height <= 4096 * 4096 and width <= 8192 else 2048
+    tiles = []
+    for left in range(0, width, strip):
+        part = picture.crop((left, 0, min(left + strip, width), height)) if strip < width else picture
+        canvas = js.document.createElement('canvas')
+        canvas.width, canvas.height = part.size
+        pixels = js.Uint8ClampedArray.new(to_js(part.tobytes()))
+        canvas.getContext('2d').putImageData(js.ImageData.new(pixels, part.size[0], part.size[1]), 0, 0)
+        tiles.append((left, part.size[0], canvas))
+    return tiles
+
+
 class Image(object):
     """A picture. As in pyglet, y grows upwards and (x, y) is where the picture's anchor point goes."""
 
-    def __init__(self, bitmap, width, height, anchor_x=0, anchor_y=0):
+    def __init__(self, bitmap, width, height, anchor_x=0, anchor_y=0, tiles=None):
         self.bitmap, self.width, self.height = bitmap, width, height
         self.anchor_x, self.anchor_y = anchor_x, anchor_y
+        self.tiles = tiles or [(0, width, bitmap)]      # (left edge, width, canvas)
 
-    def blit(self, x, y, z=0):
-        ctx.drawImage(self.bitmap, x - self.anchor_x, state['window'].height - (y - self.anchor_y) - self.height)
+    def blit(self, x, y, z=0, width=None, height=None):
+        win = state['window']
+        fx = (width / self.width) if width else 1
+        fy = (height / self.height) if height else 1
+        top = win.height - (y - self.anchor_y) - self.height * fy
+        for left, w, bitmap in self.tiles:
+            px = x - self.anchor_x + left * fx
+            if px > win.width or px + w * fx < 0:        # this part is off the screen
+                continue
+            if fx == 1 and fy == 1:
+                ctx.drawImage(bitmap, px, top)
+            else:
+                ctx.drawImage(bitmap, px, top, w * fx + 0.5, self.height * fy)
 
     def get_transform(self, flip_x=False, flip_y=False, rotate=0):
         w, h, ax, ay = self.width, self.height, self.anchor_x, self.anchor_y
@@ -119,7 +176,7 @@ class Image(object):
         canvas.width, canvas.height = out_w, out_h
         c = canvas.getContext('2d')
         c.translate(out_w / 2, out_h / 2)
-        c.rotate(rotate * 3.141592653589793 / 180)          # clockwise, as in pyglet
+        c.rotate(rotate * math.pi / 180)                    # clockwise, as in pyglet
         c.scale(-1 if flip_x else 1, -1 if flip_y else 1)
         c.drawImage(self.bitmap, -w / 2, -h / 2)
         if flip_x:
@@ -133,6 +190,22 @@ class Image(object):
         elif rotate == 270:
             ax, ay = h - ay, ax
         return Image(canvas, out_w, out_h, ax, ay)
+
+
+class Animation(object):
+    """The frames of an animated GIF, each with the time it is shown."""
+
+    def __init__(self, frames):
+        self.frames = frames                               # [(Image, seconds)]
+        self.length = sum(seconds for picture, seconds in frames) or 1
+
+    def frame(self, since):
+        t = (time.time() - since) % self.length
+        for picture, seconds in self.frames:
+            if t < seconds:
+                return picture
+            t -= seconds
+        return self.frames[-1][0]
 
 
 class Source(object):
@@ -153,21 +226,31 @@ class Player(object):
     def __init__(self):
         self.audio = None
         self.eos_action = 'stop'
+        self.playing = False
 
     def queue(self, source):
         self.audio = host.audio(source.name)
 
     def play(self):
+        self.playing = True
         if self.audio is not None:
             host.play(self.audio)
 
     def pause(self):
+        self.playing = False
         if self.audio is not None:
             self.audio.pause()
+
+    def next(self):
+        self.pause()
 
     def seek(self, seconds):
         if self.audio is not None:
             self.audio.currentTime = seconds
+
+    @property
+    def time(self):
+        return self.audio.currentTime if self.audio is not None else 0.0
 
     @property
     def volume(self):
@@ -179,19 +262,43 @@ class Player(object):
             self.audio.volume = max(0.0, min(1.0, value))
 
 
+def _find(name):
+    for folder in list(resource.path) + ['.']:
+        path = os.path.join(folder, name)
+        if os.path.exists(path):
+            return path
+    raise Exception('Resource "%s" was not found on the path.' % name)
+
+
 def _image(name, flip_x=False, flip_y=False, rotate=0):
-    bitmap = host.image(name)
-    if bitmap is None:
-        raise Exception('Resource "%s" was not found on the path.' % name)
-    picture = Image(bitmap, int(bitmap.width), int(bitmap.height))
+    bitmap = host.image(name)            # decoded by the page beforehand, if the page did that
+    if bitmap is not None:
+        picture = Image(bitmap, int(bitmap.width), int(bitmap.height))
+    else:                                # otherwise read the file now (it may have been made by the game itself)
+        import PIL.Image
+        opened = PIL.Image.open(_find(name))
+        tiles = _to_canvas(opened)
+        picture = Image(tiles[0][2], opened.size[0], opened.size[1], tiles=tiles)
     if flip_x or flip_y or rotate:
         picture = picture.get_transform(flip_x, flip_y, rotate)
     return picture
 
 
+def _load_animation(name, file=None, decoder=None):
+    import PIL.Image
+    import PIL.ImageSequence
+    opened = PIL.Image.open(name)
+    frames = []
+    for frame in PIL.ImageSequence.Iterator(opened):
+        seconds = frame.info.get('duration', 100) / 1000.0
+        frames.append((Image(_to_canvas(frame.copy())[0][2], opened.size[0], opened.size[1]), seconds))
+    return Animation(frames)
+
+
 resource = _module('resource', path=['.'], reindex=lambda: None, image=_image,
                    media=lambda name, streaming=True: Source(name))
-image = _module('image', load=lambda name, file=None, decoder=None: _image(name))
+image = _module('image', load=lambda name, file=None, decoder=None: _image(name), load_animation=_load_animation,
+                Animation=Animation)
 media = _module('media', Player=Player, load=lambda name, streaming=True: Source(name))
 
 
@@ -200,21 +307,59 @@ class Label(object):
 
     def __init__(self, text='', font_name=None, font_size=None, bold=False, italic=False,
                  color=(255, 255, 255, 255), x=0, y=0, width=None, height=None,
-                 anchor_x='left', anchor_y='baseline', **kwargs):
+                 anchor_x='left', anchor_y='baseline', multiline=False, batch=None, **kwargs):
         self.text, self.font_name, self.font_size = text, font_name, font_size or 12
         self.bold, self.italic, self.color = bold, italic, color
         self.x, self.y, self.anchor_x, self.anchor_y = x, y, anchor_x, anchor_y
+        self.width, self.multiline = width, multiline
+        if batch is not None:
+            batch.sprites.add(self)
+
+    def _font(self):
+        px = round(self.font_size * 96 / 72)               # pyglet takes sizes in points
+        ctx.font = '%s%s%dpx %s' % ('italic ' if self.italic else '', 'bold ' if self.bold else '', px,
+                                    ('"%s", ' % self.font_name if self.font_name else '') + 'Arial, sans-serif')
+        return px
+
+    def _lines(self):
+        text = str(self.text)
+        if not self.multiline:
+            return [text.replace('\n', ' ')]               # a label that is not multiline shows a line break as a space
+        lines = []
+        for paragraph in text.split('\n'):
+            line = ''
+            for word in paragraph.split(' '):
+                trial = (line + ' ' + word) if line else word
+                if line and self.width and ctx.measureText(trial).width > self.width:
+                    lines.append(line)
+                    line = word
+                else:
+                    line = trial
+            lines.append(line)
+        return lines
+
+    @property
+    def content_width(self):
+        self._font()
+        return max(ctx.measureText(line).width for line in self._lines())
+
+    @property
+    def content_height(self):
+        return len(self._lines()) * self._font() * 1.2
 
     def draw(self):
         r, g, b, a = (list(self.color) + [255])[:4]
         ctx.fillStyle = 'rgba(%d,%d,%d,%s)' % (r, g, b, min(a, 255) / 255)
-        ctx.font = '%s%s%dpx %s' % ('italic ' if self.italic else '', 'bold ' if self.bold else '',
-                                    round(self.font_size * 96 / 72),      # pyglet takes sizes in points
-                                    ('"%s", ' % self.font_name if self.font_name else '') + 'Arial, sans-serif')
+        px = self._font()
         ctx.textAlign = {'left': 'left', 'center': 'center', 'right': 'right'}[self.anchor_x]
         ctx.textBaseline = {'baseline': 'alphabetic', 'center': 'middle', 'top': 'top', 'bottom': 'bottom'}[self.anchor_y]
-        # a label that is not multiline shows a line break as a space
-        ctx.fillText(self.text.replace('\n', ' '), self.x, state['window'].height - self.y)
+        y = state['window'].height - self.y
+        for line in self._lines():
+            ctx.fillText(line, self.x, y)
+            y += px * 1.2
+
+    def delete(self):
+        pass
 
 
 text = _module('text', Label=Label)
@@ -234,16 +379,38 @@ class Batch(object):
 
 class Sprite(object):
 
-    def __init__(self, img, x=0, y=0, batch=None, group=None, **kwargs):
+    def __init__(self, img, x=0, y=0, blend_src=None, blend_dest=None, batch=None, group=None, **kwargs):
         self.image, self.x, self.y = img, x, y
-        self.visible = True
+        self.rotation, self.scale, self.opacity, self.visible = 0, 1.0, 255, True
+        self.since = time.time()                           # for an animation: when it started
         self.batch = batch
         if batch is not None:
             batch.sprites.add(self)
 
+    def _picture(self):
+        return self.image.frame(self.since) if isinstance(self.image, Animation) else self.image
+
     def draw(self):
-        if self.visible:
-            self.image.blit(self.x, self.y)
+        if not self.visible:
+            return
+        picture = self._picture()
+        if not self.rotation and self.scale == 1 and self.opacity >= 255:
+            picture.blit(self.x, self.y)
+            return
+        ctx.save()
+        ctx.globalAlpha = max(0, min(255, self.opacity)) / 255
+        ctx.translate(self.x, state['window'].height - self.y)
+        ctx.rotate(self.rotation * math.pi / 180)          # clockwise, about the picture's anchor point
+        ctx.scale(self.scale, self.scale)
+        ctx.drawImage(picture.bitmap, -picture.anchor_x, -(picture.height - picture.anchor_y))
+        ctx.restore()
+
+    def set_position(self, x, y):
+        self.x, self.y = x, y
+
+    @property
+    def position(self):
+        return self.x, self.y
 
     def delete(self):
         if self.batch is not None:
@@ -251,11 +418,11 @@ class Sprite(object):
 
     @property
     def width(self):
-        return self.image.width
+        return self._picture().width * self.scale
 
     @property
     def height(self):
-        return self.image.height
+        return self._picture().height * self.scale
 
 
 graphics = _module('graphics', Batch=Batch)
@@ -287,8 +454,35 @@ def _unschedule(function):
     state['scheduled'] = [job for job in state['scheduled'] if job.function != function]
 
 
+class ClockDisplay(object):
+    """pyglet's frames-per-second counter: a large grey number in the bottom left corner."""
+
+    def draw(self):
+        ctx.fillStyle = 'rgba(128,128,128,0.5)'
+        ctx.font = 'bold 48px Arial, sans-serif'
+        ctx.textAlign, ctx.textBaseline = 'left', 'alphabetic'
+        ctx.fillText('%.2f' % state['fps'], 10, state['window'].height - 10)
+
+
 clock = _module('clock', schedule=_schedule, schedule_interval=_schedule_interval,
-                schedule_interval_soft=_schedule_interval, schedule_once=_schedule_once, unschedule=_unschedule)
+                schedule_interval_soft=_schedule_interval, schedule_once=_schedule_once, unschedule=_unschedule,
+                tick=lambda poll=False: 1 / 60, set_fps_limit=lambda fps: None, get_fps=lambda: state['fps'],
+                ClockDisplay=ClockDisplay)
+
+
+class _GL(types.ModuleType):
+    """OpenGL does not exist here; calls into it do nothing."""
+    __all__ = ['gl']
+
+    def __getattr__(self, name):
+        if name.startswith('__'):
+            raise AttributeError(name)
+        return (lambda *args, **kwargs: None) if name.startswith('gl') and name[2:3].isupper() else 0
+
+
+gl = _GL('pyglet.gl')
+gl.gl = gl
+sys.modules['pyglet.gl'] = gl
 
 
 def _run():
@@ -314,13 +508,27 @@ def tick():
                 win.dispatch('on_key_press', _symbol(event[1]), 0)
             elif kind == 'keyup':
                 win.dispatch('on_key_release', _symbol(event[1]), 0)
-            elif kind == 'mousedown':
-                win.dispatch('on_mouse_press', int(event[1]), win.height - int(event[2]), _buttons.get(event[3], 0), 0)
-            elif kind == 'mouseup':
-                win.dispatch('on_mouse_release', int(event[1]), win.height - int(event[2]), _buttons.get(event[3], 0), 0)
-            elif kind == 'mousemove':
-                win.dispatch('on_mouse_motion', int(event[1]), win.height - int(event[2]), 0, 0)
+            else:
+                x, y = int(event[1]), win.height - int(event[2])
+                dx, dy = x - state['mouse'][0], y - state['mouse'][1]
+                state['mouse'] = (x, y)
+                button = _buttons.get(event[3], 0)
+                if kind == 'mousedown':
+                    state['buttons'] |= button
+                    win.dispatch('on_mouse_press', x, y, button, 0)
+                elif kind == 'mouseup':
+                    state['buttons'] &= ~button
+                    win.dispatch('on_mouse_release', x, y, button, 0)
+                elif kind == 'mousemove' and state['buttons']:
+                    win.dispatch('on_mouse_drag', x, y, dx, dy, state['buttons'], 0)
+                elif kind == 'mousemove':
+                    win.dispatch('on_mouse_motion', x, y, dx, dy)
         now = time.time()
+        if state['last_tick']:
+            state['fps'] = 0.9 * state['fps'] + 0.1 / max(now - state['last_tick'], 0.001)
+        state['last_tick'] = now
+        if 'browser_py2' in sys.modules:           # the 2015 game: its "threads" (see browser_py2.py)
+            sys.modules['browser_py2'].run_threads()
         for job in list(state['scheduled']):       # as in pyglet: each job at most once per round
             if job not in state['scheduled'] or job.next > now:
                 continue

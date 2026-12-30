@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lizard Wizard (2015)</title>
+<meta name="description" content="A 2015 Python game by Daniel Vitas, running in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Roboto+Slab:wght@700&amp;display=swap">
+<link rel="stylesheet" href="../games.css">
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script src="../lib/touchkeys.js"></script>
+</head>
+<body>
+<main class="gamepage" style="padding-top:6px">
+<section>
+<p class="crumb" id="head" style="margin:0 0 6px"><a href="../index.html">&#8592; Old programming projects</a> · 2015 · <strong>Lizard Wizard</strong></p>
+<div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:360px"><canvas id="canvas" tabindex="0" width="1200" height="800" style="display:block;outline:none;width:100%;height:100%"></canvas></div>
+<p id="status" class="fine">Loading Python and the game. This can take a minute.</p>
+<p class="fine">Menus: click. In the game, click it first, then: <kbd>A</kbd> <kbd>D</kbd> move, <kbd>W</kbd> jumps, the left mouse button shoots, <kbd>Space</kbd> picks up loot, <kbd>Tab</kbd> opens the inventory, <kbd>I</kbd> the skills, <kbd>1</kbd>–<kbd>7</kbd> use abilities. On a phone, use the keys on the screen.</p>
+<p class="actions"><a href="lizard-wizard-2015-source.zip" download>&#8595; Code (zip, 1572 KB)</a></p>
+<p class="fine">The game is Python 2 with the pyglet library and about twenty threads; none of that exists in a browser. It runs here in Pyodide (Python 3 for browsers) from an automatic conversion of the 2015 files (<a href="gamefiles.zip">gamefiles.zip</a>, with the converter <code>convert.py</code> inside): print statements and the thread module in Python 3 form, division as in Python 2, and each thread turned into a loop that takes turns with the others. A small stand-in for pyglet (<a href="../lib/pyglet.py">lib/pyglet.py</a>) draws on the page. Saved games stay in this browser&rsquo;s storage. The game&rsquo;s music is not included.</p>
+</section>
+</main>
+<footer>Last updated: 30 December 2026</footer>
+<script type="module">
+const MAIN = 'engine.py';          // the file that starts the game
+const MUSIC = ['driveby.mp3', 'breakfast.mp3', 'smoke.mp3', 'mylife.mp3', 'ridin.mp3'];          // music the game asks for; played only if the file is in this folder
+const status = document.getElementById('status');
+const box = document.getElementById('box');
+const canvas = document.getElementById('canvas');
+
+// The game's picture keeps its shape and is as large as fits in the browser window without scrolling.
+const layout = () => {
+  const top = box.getBoundingClientRect().top + scrollY;
+  const maxW = box.parentElement.clientWidth - 2, maxH = innerHeight - top - 8;
+  const w = Math.max(240, Math.floor(Math.min(maxW, maxH * canvas.width / canvas.height)));
+  box.style.width = w + 'px';
+  box.style.height = Math.floor(w * canvas.height / canvas.width) + 'px';
+};
+layout();
+addEventListener('resize', layout);
+
+// What lib/pyglet.py needs from the page.
+let waiting = null;   // music that the browser did not let start before the first click or key
+const host = window.pygletHost = {
+  canvas, fullscreenWidth: 1200, fullscreenHeight: 800, images: {}, sounds: {}, events: [],
+  takeEvents() { const e = this.events; this.events = []; return e; },
+  image(name) { return this.images[name] || null; },
+  audio(name) { return this.sounds[name] ? new Audio(encodeURI('music/' + name)) : null; },
+  play(a) { a.play().catch(() => { waiting = a; }); },
+  resized: layout
+};
+const point = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height]; };
+canvas.addEventListener('pointerdown', e => { canvas.focus(); host.events.push(['mousedown', ...point(e), e.button]); e.preventDefault(); });
+canvas.addEventListener('pointerup', e => host.events.push(['mouseup', ...point(e), e.button]));
+canvas.addEventListener('pointermove', e => host.events.push(['mousemove', ...point(e), 0]));
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('keydown', e => { if (!e.repeat) host.events.push(['keydown', e.code]); if (!e.metaKey && !e.ctrlKey) e.preventDefault(); });
+canvas.addEventListener('keyup', e => host.events.push(['keyup', e.code]));
+for (const ev of ['pointerdown', 'keydown'])
+  addEventListener(ev, () => { if (waiting) { const a = waiting; waiting = null; host.play(a); } }, true);
+
+try {
+  const pyodide = await loadPyodide({ stdout: s => console.log(s), stderr: s => console.log(s) });
+  window.pyodide = pyodide;
+  await pyodide.loadPackage('pillow');      // the game builds its level picture with the PIL library
+  status.textContent = 'Unpacking the game…';
+  const FS = pyodide.FS;
+  FS.mkdirTree('/game'); FS.mkdirTree('/lib');
+  // Saved games live in the browser's storage (IndexedDB), so they are still there on the next visit.
+  const sync = load => new Promise(done => FS.syncfs(load, done));
+  FS.mkdirTree('/game/savefiles'); FS.mount(FS.filesystems.IDBFS, {}, '/game/savefiles');
+  await sync(true);
+  FS.writeFile('/lib/browser_py2.py', await (await fetch('../lib/browser_py2.py')).text());
+  FS.writeFile('/game.zip', new Uint8Array(await (await fetch('gamefiles.zip')).arrayBuffer()));
+  FS.writeFile('/lib/pyglet.py', await (await fetch('../lib/pyglet.py')).text());
+  pyodide.runPython(`
+import os, sys, zipfile
+with zipfile.ZipFile('/game.zip') as z:
+    for info in z.infolist():
+        name = info.filename
+        if name and not info.is_dir() and not (name.startswith('savefiles/') and os.path.exists('/game/' + name)):
+            os.makedirs(os.path.dirname('/game/' + name) or '/game', exist_ok=True)
+            open('/game/' + name, 'wb').write(z.read(info))
+os.chdir('/game')
+sys.path[:0] = ['/game', '/lib']
+`);
+  for (const name of MUSIC) { try { host.sounds[name] = (await fetch(encodeURI('music/' + name), { method: 'HEAD' })).ok; } catch (e) {} }
+  pyodide.globals.set('MAIN', MAIN);
+  pyodide.runPython(`
+import runpy
+import pyglet
+runpy.run_path(MAIN, run_name='__main__')
+`);
+  const tick = pyodide.globals.get('pyglet').tick;
+  status.textContent = '';
+  canvas.focus();
+  setInterval(() => FS.syncfs(false, () => {}), 5000);
+  touchKeys([{ id: 'w', label: 'W', code: 'KeyW' }, { id: 'a', label: 'A', code: 'KeyA' }, { id: 'd', label: 'D', code: 'KeyD' },
+    { id: 'space', label: 'Loot', code: 'Space' }, { id: 'tab', label: 'Inventory', code: 'Tab' }, { id: 'i', label: 'Skills', code: 'KeyI' }],
+    (key, down) => host.events.push([down ? 'keydown' : 'keyup', key.code]));
+  // pyglet's main loop, one round per screen refresh.
+  await new Promise(done => { const round = () => { if (tick()) requestAnimationFrame(round); else done(); }; round(); });
+  status.textContent = 'The game has exited. Reload the page to start again.';
+} catch (e) {
+  console.log(String(e));
+  status.textContent = 'The game could not be started in this browser: ' + String(e).slice(-300);
+}
+</script>
+</body>
+</html>
