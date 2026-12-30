@@ -23,7 +23,7 @@ const query = new URLSearchParams(location.search);
 <p id="status" class="fine">Loading Python and the game. This can take a minute.</p>
 <p class="fine">Menus: click. In a level: <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> move, left mouse button shoots, right mouse button places a gravity field, <kbd>Delete</kbd> removes the field under the mouse, <kbd>-</kbd> <kbd>=</kbd> zoom, <kbd>Tab</kbd> frees or locks the view, <kbd>Space</kbd> recentres, <kbd>Esc</kbd> opens the menu. Hit all targets to win.</p>
 <p class="actions"><a href="gravity-2018-source.zip" download>&#8595; Code (zip, 176 KB)</a></p>
-<p class="fine">The 2018 Python source, run in the browser by Pyodide (Python for browsers) with pygame. Changed for the browser version: the game's threads take turns on the browser's single thread, level names are asked for in a browser prompt instead of the console, and six of the seven character pictures are replaced by plain figures (here and in the zip). Levels you save stay in this browser's storage.</p>
+<p class="fine">The 2018 Python source, run in the browser by Pyodide (Python for browsers) with pygame. Changed for the browser version: the game's threads take turns on the browser's single thread, level names are asked for in a browser prompt instead of the console, the text is scaled with the size of the game (it had a fixed size in pixels), and six of the seven character pictures are replaced by plain figures (here and in the zip). Levels you save stay in this browser's storage.</p>
 </section>
 </main>
 <footer>Last updated: 30 December 2026</footer>
@@ -91,7 +91,18 @@ import browser_main
   // Tell the game the size of the box, now and whenever the browser window changes.
   let told = '';
   const title = document.title;   // pygame renames the page to the window title 'Game'
-  const tell = () => { if (told !== String(size)) { told = String(size); main.set_size(size[0], size[1]); } if (document.title !== title) document.title = title; };
+  // On a small, sharp screen (a phone) the game draws more pixels than the box is wide, up to its own 800 x 600,
+  // and the browser shrinks the picture into the box; that keeps the text readable.
+  const dpr = Number(query.get('dpr')) || devicePixelRatio || 1;
+  const tell = () => {
+    if (told !== String(size)) {
+      told = String(size);
+      const w = Math.min(Math.round(size[0] * dpr), Math.max(size[0], 800));
+      main.set_size(w, Math.round(w * 3 / 4));
+    }
+    if (canvas.style.width !== size[0] + 'px') { canvas.style.width = size[0] + 'px'; canvas.style.height = size[1] + 'px'; }
+    if (document.title !== title) document.title = title;
+  };
   tell();
   setInterval(tell, 500);
   status.textContent = '';
