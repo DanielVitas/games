@@ -90,12 +90,15 @@ import browser_main
   window.browserMain = main;
   // Tell the game the size of the box, now and whenever the browser window changes.
   let told = '';
-  const tell = () => { if (told !== String(size)) { told = String(size); main.set_size(size[0], size[1]); } };
+  const title = document.title;   // pygame renames the page to the window title 'Game'
+  const tell = () => { if (told !== String(size)) { told = String(size); main.set_size(size[0], size[1]); } if (document.title !== title) document.title = title; };
   tell();
   setInterval(tell, 500);
   status.textContent = '';
   canvas.focus();
-  await main.run();
+  main.start();
+  // The game's main loop: one round, then wait as long as the game says.
+  await new Promise(done => { const round = () => { const wait = main.tick(); if (wait < 0) done(); else setTimeout(round, wait * 1000); }; round(); });
   await sync(false);
   status.textContent = 'The game has exited. Reload the page to start again.';
 } catch (e) {
