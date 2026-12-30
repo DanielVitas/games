@@ -19,6 +19,7 @@
 #term .typed { color:#8fd18f; }
 #term .err { color:#ff8a80; }
 #term .end { color:#8a8f94; }
+#term .dead { text-decoration:line-through; color:#8a8f94; }
 #term input { font:inherit; font-size:16px; color:#8fd18f; background:transparent; border:0; outline:0; padding:0; margin:0; width:12ch; min-width:2ch; caret-color:#8fd18f; }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
@@ -38,7 +39,7 @@
 <footer>Last updated: 30 December 2026</footer>
 <script>
 const PROGRAMS = [
-  { file: 'Text_Game.py', name: 'Glowrol Horror', date: '5 July 2014', about: 'A story with choices. Answer with the word or with its number, counting from 0. Unfinished: the story stops at the cave.' }
+  { file: 'Text_Game.py', name: 'Glowrol Horror', date: '5 July 2014', about: 'A story with choices. Answer with the word or with its number, counting from 0. Unfinished: the story stops at the cave, and after a crossed-out answer the program just ends.' }
 ];
 const term = document.getElementById('term'), tabs = document.getElementById('tabs');
 const about = document.getElementById('about'), code = document.getElementById('code');
@@ -50,10 +51,28 @@ addEventListener('resize', layout);
 
 const add = (text, cls) => { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; term.appendChild(s); term.scrollTop = term.scrollHeight; };
 
+// Answers after which the 2014 program simply ends, with no more story (it was never finished). The page shows
+// them crossed out; the program itself is unchanged and still accepts them.
+const DEAD = {
+  'What do you do? (break, stear, keep driving)': ['stear', 'keep driving'],
+  'What do you do? (shoult, follow her, continue( your way), run away)': ['continue( your way)'],
+  'What do you do now? (follow her, continue( your way), run away)': ['continue( your way)'],
+  'What do you do? ( enter( the cave), river)': ['enter( the cave)', 'river']
+};
+const addPrompt = prompt => {
+  let rest = prompt;
+  for (const word of DEAD[prompt] || []) {
+    const at = rest.indexOf(word, rest.indexOf('(') + 1);
+    if (at < 0) continue;
+    add(rest.slice(0, at)); add(word, 'dead'); rest = rest.slice(at + word.length);
+  }
+  add(rest);
+};
+
 // raw_input(): print the question, put a text field after it, and go on when Enter is pressed.
 const ask = (mine, prompt) => new Promise((answer, stop) => {
   if (mine !== run) return stop(new Error('stopped'));
-  add(prompt);
+  addPrompt(prompt);
   const field = document.createElement('input');
   field.setAttribute('autocapitalize', 'off'); field.setAttribute('autocomplete', 'off'); field.setAttribute('autocorrect', 'off'); field.spellcheck = false;
   field.setAttribute('aria-label', prompt || 'Press Enter to continue');
