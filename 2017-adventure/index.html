@@ -81,6 +81,7 @@ try {
   }, 300);
   const args = [];
   let classPath = '/app/games/2017-adventure/launcher.jar:/app/games/2017-adventure/browserfix.jar:/app/games/2017-adventure/fxstub.jar:/app/games/2017-adventure/Adventure.jar';
+  args.push('version=2');  // raise this number whenever files under resources/ or files.txt change
   if (query.has('stats')) args.push('stats');
   // ?dev leaves the start to the console, for trying a new launcher before it is uploaded.
   if (query.has('dev')) await new Promise(go => { window.devStart = (cp, ...a) => { args.length = 0; args.push(...a); classPath = cp; go(); }; status.textContent = 'Waiting for devStart(classPath, ...args).'; });
