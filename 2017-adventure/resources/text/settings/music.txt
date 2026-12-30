@@ -1,1 +1,2 @@
 surface;rambleon;1;resources/music/Led Zeppelin/Ramble On.mp3;Ramble On;Led Zeppelin;1969;Led Zeppelin II
+surface;lithium;1;resources/music/Nirvana/Lithium.mp3;Lithium;Nirvana;2002;Nirvana
