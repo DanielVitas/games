@@ -7,7 +7,7 @@ import javax.swing.*;
  * Browser launcher for the 2017 adventure game (added in 2026; not part of the original game).
  * The game reads its images, sounds and texts from the folder "resources" in the working directory, and
  * finds its dialogs by listing "src/dialog/dialogs". In the browser the working directory is CheerpJ's
- * /files/ storage, so this copies those files there once and then starts the game. While the game runs it
+ * /files/ storage, so this unpacks them there (from gamefiles.zip) and then starts the game. While the game runs it
  * keeps the game's window at the width the page asks for (nSize), 4:3, so it fits the browser window.
  * Arguments: version=N (see below); stats prints thread counts every 10 s.
  */
@@ -16,31 +16,30 @@ public class Launcher {
   private static native int nSize();
 
   public static void main(String[] args) throws Exception {
-    java.util.List<String> names = new ArrayList<String>();
-    BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(BASE + "files.txt"), "UTF-8"));
-    for (String line; (line = r.readLine()) != null; ) { line = line.trim(); if (line.length() > 0) names.add(line); }
-    r.close();
-    // The page passes version=N and raises N whenever the game's files change; then everything is copied again.
+    // The page passes version=N and raises N whenever the game's files change; then gamefiles.zip is unpacked again.
+    // (One zip instead of single files: the web server sends text files compressed, which CheerpJ cannot read.)
     String version = "0";
     for (String a : args) if (a.startsWith("version=")) version = a.substring(8);
     File stamp = new File("/files/adventure-version.txt");
     String have = "";
     try { BufferedReader v = new BufferedReader(new FileReader(stamp)); have = v.readLine(); v.close(); } catch (Exception e) { }
-    boolean all = !version.equals(have);
-    byte[] buf = new byte[1 << 16];
-    int copied = 0;
-    for (String name : names) {
-      File out = new File("/files/" + name);
-      if (!all && out.exists()) continue;
-      out.getParentFile().mkdirs();
-      InputStream in = new FileInputStream(BASE + name);
-      OutputStream o = new FileOutputStream(out);
-      for (int n; (n = in.read(buf)) > 0; ) o.write(buf, 0, n);
-      o.close(); in.close();
-      copied++;
+    if (!version.equals(have)) {
+      byte[] buf = new byte[1 << 16];
+      int count = 0;
+      java.util.zip.ZipInputStream zip = new java.util.zip.ZipInputStream(new BufferedInputStream(new FileInputStream(BASE + "gamefiles.zip"), 1 << 16));
+      for (java.util.zip.ZipEntry e; (e = zip.getNextEntry()) != null; ) {
+        if (e.isDirectory()) continue;
+        File out = new File("/files/" + e.getName());
+        out.getParentFile().mkdirs();
+        OutputStream o = new FileOutputStream(out);
+        for (int n; (n = zip.read(buf)) > 0; ) o.write(buf, 0, n);
+        o.close();
+        count++;
+      }
+      zip.close();
+      Writer w = new FileWriter(stamp); w.write(version); w.close();
+      System.out.println("LAUNCHER version " + version + " (had " + have + "), unpacked " + count + " files");
     }
-    Writer w = new FileWriter(stamp); w.write(version); w.close();
-    System.out.println("LAUNCHER version " + version + " (had " + have + "), copied " + copied + "/" + names.size());
     for (String a : args)
       if (a.equals("stats")) { Thread st = new Thread("Launcher stats") { public void run() { stats(); } }; st.setDaemon(true); st.start(); }
     Thread fit = new Thread("Launcher fit") { public void run() { fitLoop(); } };
