@@ -85,6 +85,7 @@ main{padding:0 14px}
 .controls .keys{display:flex;gap:4px;align-items:center}
 .controls .cross{display:grid;grid-template-columns:repeat(3,34px);grid-template-rows:repeat(2,34px);gap:4px}
 .controls .cross .k:first-child{grid-column:2}
+.controls .cross .k:nth-child(2){grid-column:1}
 .controls .k{box-sizing:border-box;min-width:34px;height:34px;padding:0 9px;display:flex;align-items:center;justify-content:center;font:600 14px/1 ui-monospace,Menlo,Consolas,monospace;color:#eee;background:#343434;border:1px solid #6a6f73;border-bottom-width:3px;border-radius:6px}
 .controls .k.wide{min-width:110px}
 .controls .dash{color:#888}
