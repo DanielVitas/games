@@ -20,7 +20,7 @@
 <div class="abouthead"><p class="about">A 2D shooter with a randomly generated map, weapons dropped by enemies, experience levels and saving. The music is not included.</p><button type="button" class="restart" id="restart">&#8635; Restart</button></div>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:360px"><canvas id="canvas" tabindex="0" width="1200" height="800" style="display:block;outline:none;width:100%;height:100%"></canvas></div>
 <p id="status" class="status">Loading… This can take a minute.</p>
-<p class="howto">Click the game first; the menus work with the mouse. <span class="touch-only">On a phone, use the keys on the screen.</span></p>
+<p class="howto">Click the game first; the menus work with the mouse. In the inventory, right-click an item to see its stats and to equip or drop it. <span class="touch-only">On a phone, use the keys on the screen, and tap an item in the inventory.</span></p>
 <div class="controls" aria-label="Controls">
 <figure><span class="keys"><span class="k">A</span><span class="k">D</span></span><figcaption>Move</figcaption></figure>
 <figure><span class="keys"><span class="k">W</span></span><figcaption>Jump</figcaption></figure>
@@ -61,8 +61,8 @@ const host = window.pygletHost = {
   resized: layout
 };
 const point = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height]; };
-canvas.addEventListener('pointerdown', e => { canvas.focus(); host.events.push(['mousedown', ...point(e), e.button]); e.preventDefault(); });
-canvas.addEventListener('pointerup', e => host.events.push(['mouseup', ...point(e), e.button]));
+canvas.addEventListener('pointerdown', e => { canvas.focus(); host.events.push(['mousedown', ...point(e), e.button, e.pointerType === 'touch' ? 1024 : 0]); e.preventDefault(); });
+canvas.addEventListener('pointerup', e => host.events.push(['mouseup', ...point(e), e.button, e.pointerType === 'touch' ? 1024 : 0]));
 canvas.addEventListener('pointermove', e => host.events.push(['mousemove', ...point(e), 0]));
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('keydown', e => { if (!e.repeat) host.events.push(['keydown', e.code]); if (!e.metaKey && !e.ctrlKey) e.preventDefault(); });
@@ -82,8 +82,8 @@ try {
   FS.mkdirTree('/game/savefiles'); FS.mount(FS.filesystems.IDBFS, {}, '/game/savefiles');
   await sync(true);
   FS.writeFile('/lib/browser_py2.py', await (await fetch('../lib/browser_py2.py')).text());
-  FS.writeFile('/game.zip', new Uint8Array(await (await fetch('gamefiles.zip')).arrayBuffer()));
-  FS.writeFile('/lib/pyglet.py', await (await fetch('../lib/pyglet.py')).text());
+  FS.writeFile('/game.zip', new Uint8Array(await (await fetch('gamefiles2.zip')).arrayBuffer()));
+  FS.writeFile('/lib/pyglet.py', await (await fetch('../lib/pyglet.py?2')).text());
   pyodide.runPython(`
 import os, sys, zipfile
 with zipfile.ZipFile('/game.zip') as z:

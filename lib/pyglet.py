@@ -513,12 +513,16 @@ def tick():
                 dx, dy = x - state['mouse'][0], y - state['mouse'][1]
                 state['mouse'] = (x, y)
                 button = _buttons.get(event[3], 0)
+                try:
+                    modifiers = int(event[4])   # the page may add a fifth number; 1024 marks a tap on a touch screen
+                except Exception:
+                    modifiers = 0
                 if kind == 'mousedown':
                     state['buttons'] |= button
-                    win.dispatch('on_mouse_press', x, y, button, 0)
+                    win.dispatch('on_mouse_press', x, y, button, modifiers)
                 elif kind == 'mouseup':
                     state['buttons'] &= ~button
-                    win.dispatch('on_mouse_release', x, y, button, 0)
+                    win.dispatch('on_mouse_release', x, y, button, modifiers)
                 elif kind == 'mousemove' and state['buttons']:
                     win.dispatch('on_mouse_drag', x, y, dx, dy, state['buttons'], 0)
                 elif kind == 'mousemove':
