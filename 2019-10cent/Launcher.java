@@ -104,8 +104,11 @@ public class Launcher {
         final int s = nSize();
         final JFrame f = frame();
         if (f == null || s < 200) continue;
-        if (f.getWidth() != s || f.getHeight() != s)
-          EventQueue.invokeLater(new Runnable() { public void run() { f.setBounds(0, 0, s, s); f.validate(); } });
+        // The page shows only the inside of the window (no title bar), so the inside is made s by s.
+        Insets in = f.getInsets();
+        final int w = s + in.left + in.right, h = s + in.top + in.bottom;
+        if (f.getWidth() != w || f.getHeight() != h)
+          EventQueue.invokeLater(new Runnable() { public void run() { f.setBounds(0, 0, w, h); f.validate(); } });
       } catch (Throwable t) { }
     }
   }

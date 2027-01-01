@@ -24,11 +24,11 @@ if (query.has('dpr')) Object.defineProperty(window, 'devicePixelRatio', { get: (
 <p class="about">A game with a campaign, a practice mode, sound and a minimax AI opponent.</p>
 <div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:600px"><div id="java" style="position:absolute;left:0;top:0;width:2000px;height:2000px"></div></div>
 <p id="status" class="status">Loading (42 MB)… This can take a minute.</p>
-<p class="howto">Played with the mouse.</p>
+<p class="howto">Played with the mouse; on a touch screen, tap.</p>
 <p class="actions"><a href="10Cent.jar" download>&#8595; Download (jar, 42 MB)</a><a href="https://github.com/DanielVitas/10Cent">Code on GitHub</a><button type="button" id="restart">&#8635; Restart</button></p>
 </section>
 </main>
-<footer>Last updated: 30 December 2026</footer>
+<footer>Last updated: 1 January 2027</footer>
 <script type="module">
 const status = document.getElementById('status');
 const box = document.getElementById('box');
@@ -71,19 +71,21 @@ try {
   await cheerpjInit({ version: 8, natives });
   cheerpjCreateDisplay(-1, -1, display);
   status.textContent = 'Starting the game…';
-  // The game opens its window a little away from the corner; slide the display so the window sits exactly in the box.
+  // The game opens its window a little away from the corner; slide the display so the inside of the window sits exactly in the box.
   let shown = false;
   setInterval(() => {
     const w = display.querySelector('.cjWindow');
     if (!w || w.offsetWidth < 200) return;
+    // The window's title bar is left above the box, out of sight: only the game itself is shown.
+    const bar = w.querySelector('.cjTitleBar'), barHeight = bar ? bar.offsetHeight : 0;
     const b = box.getBoundingClientRect(), r = w.getBoundingClientRect();
-    const dx = b.left + box.clientLeft - r.left, dy = b.top + box.clientTop - r.top;
+    const dx = b.left + box.clientLeft - r.left, dy = b.top + box.clientTop - r.top - barHeight;
     if (Math.abs(dx) > 0.5) display.style.left = (parseFloat(display.style.left) + dx) + 'px';
     if (Math.abs(dy) > 0.5) display.style.top = (parseFloat(display.style.top) + dy) + 'px';
     if (!shown) { shown = true; status.textContent = 'The music starts after the first click in the game.'; }
   }, 300);
   const args = [];
-  let classPath = '/app/games/2019-10cent/launcher.jar:/app/games/2019-10cent/speedup.jar:/app/games/2019-10cent/fxstub.jar:/app/games/2019-10cent/10Cent.jar';
+  let classPath = '/app/games/2019-10cent/launcher2.jar:/app/games/2019-10cent/speedup2.jar:/app/games/2019-10cent/fxstub.jar:/app/games/2019-10cent/10Cent.jar';
   args.push('fps=' + (parseInt(query.get('fps')) || 30));
   if (query.has('stats')) args.push('stats');
   if (query.has('bench')) args.push(query.get('bench') ? 'bench=' + parseInt(query.get('bench')) : 'bench');

@@ -22,7 +22,7 @@ const query = new URLSearchParams(location.search);
 <header class="gamehead"><a class="back" href="../index.html">&#8592; Games</a><h1>First turn-based RPG</h1><button type="button" class="theme-toggle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme" onclick="toggleTheme()"></button></header>
 <section>
 <p class="about">A turn-based RPG with dialogue options, music and combat modelled on Final Fantasy 1.</p>
-<div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:470px"><div id="java" style="position:absolute;left:0;top:0;width:2000px;height:2000px"></div></div>
+<div id="box" style="position:relative;overflow:hidden;margin:0 auto;background:#000;border:1px solid #55595c;width:600px;height:450px"><div id="java" style="position:absolute;left:0;top:0;width:2000px;height:2000px"></div></div>
 <p id="status" class="status">Loading… This can take a minute.</p>
 <p class="howto">Click the game first. <span class="touch-only">On a phone, use the keys on the screen.</span></p>
 <div class="controls" aria-label="Controls">
@@ -33,20 +33,20 @@ const query = new URLSearchParams(location.search);
 <p class="actions"><a href="adventure-2017-source.zip" download>&#8595; Download code (zip, 2.6 MB)</a><button type="button" id="restart">&#8635; Restart</button></p>
 </section>
 </main>
-<footer>Last updated: 30 December 2026</footer>
+<footer>Last updated: 1 January 2027</footer>
 <script type="module">
 const status = document.getElementById('status');
 const box = document.getElementById('box');
 const display = document.getElementById('java');
 
-// The game's picture is 4:3 under a 20 pixel title bar; make it as large as fits in the browser window without scrolling.
+// The game's picture is 4:3; make it as large as fits in the browser window without scrolling.
 let size = 600;
 const layout = () => {
   const top = box.getBoundingClientRect().top + scrollY;
   const maxW = box.parentElement.clientWidth - 2, maxH = innerHeight - top - 8;
-  size = Math.max(240, Math.floor(Math.min(maxW, (maxH - 20) * 4 / 3)));
+  size = Math.max(240, Math.floor(Math.min(maxW, maxH * 4 / 3)));
   box.style.width = size + 'px';
-  box.style.height = (Math.floor(size * 3 / 4) + 20) + 'px';
+  box.style.height = Math.floor(size * 3 / 4) + 'px';
 };
 layout();
 addEventListener('resize', layout);
@@ -79,15 +79,17 @@ try {
     { id: 's', label: 'S', key: 's', code: 'KeyS', n: 83 }, { id: 'd', label: 'D', key: 'd', code: 'KeyD', n: 68 },
     { id: 'enter', label: 'Enter', key: 'Enter', code: 'Enter', n: 13 }, { id: 'esc', label: 'Esc', key: 'Escape', code: 'Escape', n: 27 }],
     (key, down) => (display.querySelector('textarea') || document.activeElement).dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup',
-      { key: key.key, code: key.code, keyCode: key.n, which: key.n, bubbles: true, cancelable: true })), 300);
+      { key: key.key, code: key.code, keyCode: key.n, which: key.n, bubbles: true, cancelable: true })), 100);  // under 200 ms: the game repeats a key that stays down that long
   status.textContent = 'Starting the game…';
-  // The game opens its window a little away from the corner; slide the display so the window sits exactly in the box.
+  // The game opens its window a little away from the corner; slide the display so the inside of the window sits exactly in the box.
   let shown = false;
   setInterval(() => {
     const w = display.querySelector('.cjWindow');
     if (!w || w.offsetWidth < 200) return;
+    // The window's title bar is left above the box, out of sight: only the game itself is shown.
+    const bar = w.querySelector('.cjTitleBar'), barHeight = bar ? bar.offsetHeight : 0;
     const b = box.getBoundingClientRect(), r = w.getBoundingClientRect();
-    const dx = b.left + box.clientLeft - r.left, dy = b.top + box.clientTop - r.top;
+    const dx = b.left + box.clientLeft - r.left, dy = b.top + box.clientTop - r.top - barHeight;
     if (Math.abs(dx) > 0.5) display.style.left = (parseFloat(display.style.left) + dx) + 'px';
     if (Math.abs(dy) > 0.5) display.style.top = (parseFloat(display.style.top) + dy) + 'px';
     if (!shown) { shown = true; status.textContent = ''; }
