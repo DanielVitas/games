@@ -45,25 +45,49 @@ layout();
 addEventListener('resize', layout);
 
 // Music: the game asks JavaFX for it; JavaFX does not exist here, so the page plays the same mp3 files.
-const tracks = {};
-const track = src => {
-  if (!tracks[src]) { const a = tracks[src] = new Audio(); a.preload = 'none'; a.src = String(src).slice(String(src).indexOf('10Cent/src/')); }
-  return tracks[src];
-};
-let waiting = null;
-const tryPlay = a => a.play().catch(() => { waiting = a; });
-for (const ev of ['pointerdown', 'keydown'])
-  addEventListener(ev, () => { if (waiting) { const a = waiting; waiting = null; tryPlay(a); } }, true);
+// One audio element plays all of it: a browser lets a page start sound only from a click or a tap, but an element
+// that was started that way once may be started again later, with another file too.
+const music = new Audio();
+music.preload = 'none';
+let current = null, wanted = false, waiting = false;
+const url = src => String(src).slice(String(src).indexOf('10Cent/src/'));
+const level = v => Math.max(0, Math.min(1, v));
+const tryPlay = () => music.play().then(() => { waiting = false; }, () => { waiting = wanted; });
+// Sounds (the click of a button) go through Web Audio, which plays without a delay once a click or a tap has allowed it.
+let context = null;
+const audio = () => context || (context = new (window.AudioContext || window.webkitAudioContext)());
+const buffers = {}, soundVolume = {};
+const sound = name => buffers[name] || (buffers[name] = fetch('10Cent/src/resources/audio/sounds/' + name)
+  .then(r => r.arrayBuffer()).then(data => new Promise((ok, no) => audio().decodeAudioData(data, ok, no))));
+for (const ev of ['pointerdown', 'keydown', 'touchend'])
+  addEventListener(ev, () => {
+    try { if (audio().state !== 'running') audio().resume(); } catch (e) {}
+    if (waiting) tryPlay();
+  }, true);
+sound('button.wav').catch(() => {});
 const natives = {
   Java_javafx_scene_media_MediaPlayer_nPlay: async (lib, src, vol, loop) => {
-    const a = track(src); a.loop = !!loop; a.volume = Math.max(0, Math.min(1, vol)); tryPlay(a);
+    src = String(src);
+    if (current !== src) { current = src; music.src = url(src); }
+    music.loop = !!loop; music.volume = level(vol); wanted = true; tryPlay();
   },
   Java_javafx_scene_media_MediaPlayer_nStop: async (lib, src) => {
-    const a = track(src); a.pause(); a.currentTime = 0; if (waiting === a) waiting = null;
+    if (current !== String(src)) return;
+    wanted = false; waiting = false; music.pause();
+    try { music.currentTime = 0; } catch (e) {}
   },
   Java_javafx_scene_media_MediaPlayer_nVolume: async (lib, src, vol) => {
-    track(src).volume = Math.max(0, Math.min(1, vol));
+    if (current === String(src)) music.volume = level(vol);
   },
+  Java_audio_Sound_nPlay: async (lib, name) => {
+    name = String(name);
+    sound(name).then(buffer => {
+      const source = audio().createBufferSource(), gain = audio().createGain();
+      source.buffer = buffer; gain.gain.value = name in soundVolume ? soundVolume[name] : 1;
+      source.connect(gain); gain.connect(audio().destination); source.start();
+    }).catch(() => {});
+  },
+  Java_audio_Sound_nVolume: async (lib, name, vol) => { soundVolume[String(name)] = level(vol); },
   // The launcher asks for this a few times a second and resizes the game's window to it.
   Java_Launcher_nSize: async () => size
 };
@@ -85,7 +109,7 @@ try {
     if (!shown) { shown = true; status.textContent = 'The music starts after the first click in the game.'; }
   }, 300);
   const args = [];
-  let classPath = '/app/games/2019-10cent/launcher2.jar:/app/games/2019-10cent/speedup2.jar:/app/games/2019-10cent/fxstub.jar:/app/games/2019-10cent/10Cent.jar';
+  let classPath = '/app/games/2019-10cent/launcher2.jar:/app/games/2019-10cent/speedup3.jar:/app/games/2019-10cent/fxstub.jar:/app/games/2019-10cent/10Cent.jar';
   args.push('fps=' + (parseInt(query.get('fps')) || 30));
   if (query.has('stats')) args.push('stats');
   if (query.has('bench')) args.push(query.get('bench') ? 'bench=' + parseInt(query.get('bench')) : 'bench');
