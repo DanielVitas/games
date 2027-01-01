@@ -29,11 +29,10 @@
 <main class="gamepage">
 <header class="gamehead"><a class="back" href="../index.html">&#8592; Games</a><h1>Glowrol Horror</h1><button type="button" class="theme-toggle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme" onclick="toggleTheme()"></button></header>
 <section>
-<p class="about">A horror story with choices. Unfinished: the story stops at the cave, and after a crossed-out answer the program just ends.</p>
+<div class="abouthead"><p class="about">A horror story with choices. Unfinished: the story stops at the cave, and after a crossed-out answer the program just ends.</p><button type="button" class="restart" id="again">&#8635; Restart</button></div>
 <div id="tabs" hidden></div>
 <div id="term" aria-live="polite"></div>
 <p class="howto">Type an answer (the word, or its number counting from 0) and press Enter; where the program only waits, just press Enter.</p>
-<p class="actions"><a id="code" href="Text_Game.py" download>&#8595; Download code</a><button type="button" id="again">&#8635; Restart</button></p>
 </section>
 </main>
 <script>
@@ -41,7 +40,6 @@ const PROGRAMS = [
   { file: 'Text_Game.py', name: 'Glowrol Horror', date: '5 July 2014', about: 'A story with choices. Answer with the word or with its number, counting from 0. Unfinished: the story stops at the cave, and after a crossed-out answer the program just ends.' }
 ];
 const term = document.getElementById('term'), tabs = document.getElementById('tabs');
-const code = document.getElementById('code');
 let run = 0, current = 0, cancel = null;
 
 // The terminal is as tall as fits in the browser window without scrolling.
@@ -91,7 +89,6 @@ async function start(index) {
   const mine = ++run; current = index;
   const p = PROGRAMS[index];
   [...tabs.children].forEach((b, i) => b.setAttribute('aria-pressed', i === index));
-  code.href = p.file;
   term.textContent = '';
   let source;
   try { source = await (await fetch(p.file)).text(); } catch (e) { add('Could not load ' + p.file + '.\n', 'err'); return; }
